@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+    function isValidString(field, min, max) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= min &&
+             request.resource.data[field].size() <= max;
+    }
+
+    // User Profile Validation
+    function isValidUserProfile(data) {
+      return data.uid == request.auth.uid &&
+             data.email is string &&
+             (!('displayName' in data) || data.displayName is string) &&
+             (!('photoURL' in data) || data.photoURL is string) &&
+             (!('streak' in data) || data.streak is number) &&
+             (!('totalGratitudes' in data) || data.totalGratitudes is number) &&
+             (!('hydrationGoal' in data) || data.hydrationGoal is number) &&
+             (!('sleepGoal' in data) || data.sleepGoal is number);
+    }
+
+    // Journal Entry Validation
+    function isValidJournalEntry(data) {
+      return data.uid == request.auth.uid &&
+             data.date is string &&
+             data.mood in ['triste', 'reflexivo', 'calmo', 'feliz', 'radiante'] &&
+             (!('gratitudes' in data) || data.gratitudes is list) &&
+             (!('notes' in data) || data.notes is string) &&
+             (!('categories' in data) || data.categories is list) &&
+             (!('hydration_ml' in data) || data.hydration_ml is number) &&
+             (!('sleep_hours' in data) || data.sleep_hours is number);
+    }
+
+    // Category Validation
+    function isValidCategory(data) {
+      return data.uid == request.auth.uid &&
+             data.name is string && data.name.size() > 0 &&
+             (!('icon' in data) || data.icon is string);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+
+      match /entries/{entryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidJournalEntry(request.resource.data);
+        allow update: if isOwner(userId) && isValidJournalEntry(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /categories/{categoryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCategory(request.resource.data);
+        allow update: if isOwner(userId) && isValidCategory(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

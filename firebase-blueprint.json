@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "streak": { "type": "number", "description": "Current daily streak" },
+        "totalGratitudes": { "type": "number", "description": "Total entries ever made" },
+        "hydrationGoal": { "type": "number", "description": "Daily hydration goal in liters" },
+        "sleepGoal": { "type": "number", "description": "Daily sleep goal in hours" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "A daily gratitude journal entry",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "mood": { "type": "string", "enum": ["triste", "reflexivo", "calmo", "feliz", "radiante"] },
+        "gratitudes": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" },
+        "categories": { "type": "array", "items": { "type": "string" } },
+        "hydration_ml": { "type": "number" },
+        "sleep_hours": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "mood"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "User-defined categories for entries",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile data"
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": "JournalEntry",
+      "description": "Journal entries for a user"
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Custom categories for a user"
+    }
+  }
+}

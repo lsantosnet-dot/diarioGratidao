@@ -1,0 +1,1175 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { 
+  Home, 
+  History, 
+  PlusCircle, 
+  User, 
+  Droplets, 
+  Moon, 
+  ChevronRight, 
+  Bell, 
+  Settings, 
+  LogOut, 
+  Plus, 
+  Trash2, 
+  Edit2, 
+  Search, 
+  Calendar as CalendarIcon, 
+  Sun, 
+  Cloud, 
+  Smile, 
+  Meh, 
+  Frown, 
+  Heart, 
+  Briefcase, 
+  Activity, 
+  TreePine, 
+  Plane, 
+  Check, 
+  X,
+  ArrowLeft,
+  Quote
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { 
+  auth, 
+  db, 
+  googleProvider, 
+  handleFirestoreError, 
+  OperationType 
+} from './firebase';
+import { 
+  signInWithPopup, 
+  signOut, 
+  onAuthStateChanged, 
+  User as FirebaseUser 
+} from 'firebase/auth';
+import { 
+  doc, 
+  getDoc, 
+  setDoc, 
+  collection, 
+  query, 
+  where, 
+  onSnapshot, 
+  addDoc, 
+  updateDoc, 
+  deleteDoc, 
+  orderBy, 
+  limit, 
+  Timestamp 
+} from 'firebase/firestore';
+import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, addMonths, subMonths } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { 
+  LineChart, 
+  Line, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer, 
+  AreaChart, 
+  Area 
+} from 'recharts';
+import { Mood, UserProfile, JournalEntry, Category } from './types';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+// --- Utility ---
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+// --- Components ---
+
+const Button = ({ 
+  children, 
+  className, 
+  variant = 'primary', 
+  ...props 
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'outline' | 'ghost' }) => {
+  const variants = {
+    primary: 'bg-[#4B5E40] text-white hover:bg-[#3D4D34]',
+    secondary: 'bg-[#F5F5F0] text-[#4B5E40] hover:bg-[#EBEBE0]',
+    outline: 'border border-[#4B5E40] text-[#4B5E40] hover:bg-[#F5F5F0]',
+    ghost: 'text-[#4B5E40] hover:bg-[#F5F5F0]'
+  };
+  return (
+    <button 
+      className={cn('px-6 py-3 rounded-2xl font-medium transition-all active:scale-95 disabled:opacity-50', variants[variant], className)} 
+      {...props}
+    >
+      {children}
+    </button>
+  );
+};
+
+const Card = ({ children, className, ...props }: { children: React.ReactNode, className?: string, [key: string]: any }) => (
+  <div className={cn('bg-white rounded-3xl p-6 shadow-sm border border-black/5', className)} {...props}>
+    {children}
+  </div>
+);
+
+const MoodIcon = ({ mood, size = 24, active = false }: { mood: Mood, size?: number, active?: boolean }) => {
+  const icons = {
+    triste: <Frown size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
+    reflexivo: <Cloud size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
+    calmo: <Meh size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
+    feliz: <Smile size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
+    radiante: <Sun size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />
+  };
+  return icons[mood];
+};
+
+const Navbar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: (tab: string) => void }) => {
+  const tabs = [
+    { id: 'home', icon: Home, label: 'INÍCIO' },
+    { id: 'history', icon: History, label: 'HISTÓRICO' },
+    { id: 'register', icon: PlusCircle, label: 'REGISTRAR', special: true },
+    { id: 'profile', icon: User, label: 'PERFIL' }
+  ];
+
+  return (
+    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white/80 backdrop-blur-xl border border-black/5 rounded-[40px] px-4 py-3 shadow-2xl z-50 flex justify-between items-center">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          onClick={() => setActiveTab(tab.id)}
+          className={cn(
+            "flex flex-col items-center gap-1 transition-all",
+            tab.special ? "bg-[#4B5E40] p-4 rounded-full -mt-12 shadow-lg text-white" : "px-4",
+            activeTab === tab.id && !tab.special ? "text-[#4B5E40]" : "text-gray-400"
+          )}
+        >
+          <tab.icon size={tab.special ? 28 : 24} strokeWidth={activeTab === tab.id ? 2.5 : 2} />
+          {!tab.special && <span className="text-[10px] font-bold tracking-wider">{tab.label}</span>}
+        </button>
+      ))}
+    </nav>
+  );
+};
+
+// --- Screens ---
+
+const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleGoogleLogin = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+      onLogin();
+    } catch (error) {
+      console.error('Login failed', error);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FDFDFB] flex flex-col items-center justify-center p-8 text-center">
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-12"
+      >
+        <div className="w-20 h-20 bg-[#F5F5F0] rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
+          <div className="w-12 h-12 bg-[#4B5E40] rounded-full flex items-center justify-center text-white">
+            <Heart size={24} fill="currentColor" />
+          </div>
+        </div>
+        <h1 className="text-5xl font-serif font-bold text-[#1A1A1A] mb-2 tracking-tight">Gratidão</h1>
+        <p className="text-[#4B5E40] font-serif italic opacity-70">Cultive sua paz</p>
+      </motion.div>
+
+      <div className="w-full max-w-sm space-y-4">
+        <input 
+          type="email" 
+          placeholder="E-mail" 
+          className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input 
+          type="password" 
+          placeholder="Senha" 
+          className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Button className="w-full py-4 shadow-lg shadow-[#4B5E40]/20">Entrar</Button>
+
+        <div className="flex items-center gap-4 py-4">
+          <div className="h-px flex-1 bg-black/5"></div>
+          <span className="text-[10px] font-bold text-gray-400 tracking-[0.2em] uppercase">ou continue com</span>
+          <div className="h-px flex-1 bg-black/5"></div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <button 
+            onClick={handleGoogleLogin}
+            className="flex items-center justify-center gap-3 py-4 bg-white rounded-2xl border border-black/5 shadow-sm hover:bg-gray-50 transition-all"
+          >
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5" alt="Google" />
+            <span className="text-sm font-medium">Google</span>
+          </button>
+          <button className="flex items-center justify-center gap-3 py-4 bg-white rounded-2xl border border-black/5 shadow-sm hover:bg-gray-50 transition-all">
+            <div className="w-5 h-5 bg-black rounded-full flex items-center justify-center text-white text-[10px]"></div>
+            <span className="text-sm font-medium">Apple</span>
+          </button>
+        </div>
+
+        <p className="text-sm text-gray-500 pt-8">
+          Ainda não tem uma conta? <button className="text-[#4B5E40] font-bold">Criar conta</button>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep }: { 
+  user: FirebaseUser, 
+  profile: UserProfile | null, 
+  entries: JournalEntry[],
+  onAddHydration: (ml: number) => void,
+  onAddSleep: (hours: number) => void
+}) => {
+  const latestEntry = entries[0];
+  const todayEntry = entries.find(e => isSameDay(new Date(e.date), new Date()));
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex justify-between items-center">
+        <div>
+          <h2 className="text-3xl font-serif font-bold text-[#1A1A1A]">Olá, {profile?.displayName?.split(' ')[0] || 'Visitante'}</h2>
+          <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase mt-1">
+            {format(new Date(), "EEEE, d 'DE' MMMM", { locale: ptBR })}
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400">
+            <Bell size={20} />
+          </button>
+          <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm border-2 border-white">
+            <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
+          </div>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-2 gap-4">
+        <Card className="bg-[#F2F4ED] border-none flex flex-col items-center text-center">
+          <div className="w-10 h-10 bg-[#4B5E40]/10 rounded-full flex items-center justify-center text-[#4B5E40] mb-2">
+            <Activity size={20} />
+          </div>
+          <span className="text-2xl font-serif font-bold text-[#4B5E40]">{profile?.streak || 0} dias</span>
+          <span className="text-[10px] font-bold text-[#4B5E40]/60 tracking-wider uppercase">Seguidos</span>
+        </Card>
+        <Card className="bg-[#F7F2F9] border-none flex flex-col items-center text-center">
+          <div className="w-10 h-10 bg-[#7C5A94]/10 rounded-full flex items-center justify-center text-[#7C5A94] mb-2">
+            <CalendarIcon size={20} />
+          </div>
+          <span className="text-2xl font-serif font-bold text-[#7C5A94]">{profile?.totalGratitudes || 0}</span>
+          <span className="text-[10px] font-bold text-[#7C5A94]/60 tracking-wider uppercase">Gratidões em {format(new Date(), 'MMMM', { locale: ptBR })}</span>
+        </Card>
+      </div>
+
+      <Card className="bg-white border-none shadow-xl shadow-black/5 relative overflow-hidden">
+        <div className="absolute -top-4 -left-4 text-[#F5F5F0] opacity-50">
+          <Quote size={80} />
+        </div>
+        <div className="relative z-10 text-center py-4">
+          <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed mb-4">
+            "A gratidão é a memória do coração."
+          </p>
+          <p className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">— Jean Baptiste Massieu</p>
+        </div>
+      </Card>
+
+      <Card className="bg-[#4B5E40] text-white border-none relative overflow-hidden p-8">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl"></div>
+        <div className="relative z-10 space-y-4">
+          <h3 className="text-2xl font-serif font-bold leading-tight">Como você se sente agora?</h3>
+          <p className="text-white/70 text-sm leading-relaxed">Um pequeno registro pode trazer uma grande clareza para o seu dia.</p>
+          <Button variant="secondary" className="w-full flex items-center justify-center gap-2 py-4">
+            <Edit2 size={18} />
+            Fazer Registro Completo
+          </Button>
+        </div>
+      </Card>
+
+      <div className="space-y-4">
+        <Card className="flex flex-col gap-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-50 text-blue-500 rounded-xl">
+                <Droplets size={20} />
+              </div>
+              <h4 className="font-serif font-bold text-lg">Hidratação</h4>
+            </div>
+            <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Meta: {profile?.hydrationGoal || 2.4}L</span>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              <span>{(todayEntry?.hydration_ml || 0) / 1000}L atingidos</span>
+              <span>{Math.min(100, Math.round(((todayEntry?.hydration_ml || 0) / 1000 / (profile?.hydrationGoal || 2.4)) * 100))}%</span>
+            </div>
+            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.min(100, ((todayEntry?.hydration_ml || 0) / 1000 / (profile?.hydrationGoal || 2.4)) * 100)}%` }}
+                className="h-full bg-blue-500 rounded-full"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button 
+              onClick={() => onAddHydration(250)}
+              className="py-3 bg-gray-50 rounded-2xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-all"
+            >
+              +250ml
+            </button>
+            <button 
+              onClick={() => onAddHydration(500)}
+              className="py-3 bg-gray-50 rounded-2xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-all"
+            >
+              +500ml
+            </button>
+          </div>
+        </Card>
+
+        <Card className="flex flex-col gap-4">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-purple-50 text-purple-500 rounded-xl">
+                <Moon size={20} />
+              </div>
+              <h4 className="font-serif font-bold text-lg">Sono</h4>
+            </div>
+            <button className="text-gray-300"><Settings size={16} /></button>
+          </div>
+          <div>
+            <span className="text-3xl font-serif font-bold text-[#1A1A1A]">{todayEntry?.sleep_hours || 0}h 00m</span>
+            <p className="text-[10px] font-bold text-gray-400 tracking-wider uppercase mt-1">Qualidade do sono: Restauradora</p>
+          </div>
+          <Button variant="outline" className="w-full py-3 text-xs">Atualizar Registro</Button>
+        </Card>
+      </div>
+
+      <section className="space-y-4">
+        <h3 className="text-2xl font-serif font-bold text-[#1A1A1A]">Últimas Reflexões</h3>
+        {latestEntry ? (
+          <Card className="bg-[#FAF9F6] border-none">
+            <div className="space-y-4">
+              <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                {isSameDay(new Date(latestEntry.date), new Date()) ? 'HOJE' : format(new Date(latestEntry.date), "EEEE, HH:mm", { locale: ptBR })}
+              </span>
+              <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed">
+                "{latestEntry.gratitudes[0] || latestEntry.notes.substring(0, 100) + '...'}"
+              </p>
+              <div className="flex gap-2">
+                {latestEntry.categories.map(cat => (
+                  <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                    #{cat.toLowerCase()}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Card>
+        ) : (
+          <p className="text-center text-gray-400 py-8 italic">Nenhuma reflexão ainda. Comece hoje!</p>
+        )}
+      </section>
+    </div>
+  );
+};
+
+const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => void }) => {
+  const [mood, setMood] = useState<Mood>('calmo');
+  const [gratitudes, setGratitudes] = useState(['', '', '']);
+  const [notes, setNotes] = useState('');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(['Família']);
+  
+  const moods: Mood[] = ['triste', 'reflexivo', 'calmo', 'feliz', 'radiante'];
+  const categories = ['Família', 'Trabalho', 'Saúde', 'Natureza'];
+
+  const handleSave = () => {
+    onSave({
+      mood,
+      gratitudes: gratitudes.filter(g => g.trim() !== ''),
+      notes,
+      categories: selectedCategories,
+      date: new Date().toISOString(),
+      hydration_ml: 0,
+      sleep_hours: 0
+    });
+  };
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex justify-between items-center">
+        <div className="w-10 h-10 rounded-full overflow-hidden">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mariana" alt="User" />
+        </div>
+        <h2 className="text-xl font-serif font-bold text-[#1A1A1A]">
+          {format(new Date(), "EEEE, d 'DE' MMMM", { locale: ptBR })}
+        </h2>
+        <button className="text-gray-400"><Bell size={20} /></button>
+      </header>
+
+      <section className="space-y-6">
+        <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Como você se sente?</h3>
+        <div className="bg-[#F5F5F0] rounded-[32px] p-6 flex justify-between items-center">
+          {moods.map((m) => (
+            <button 
+              key={m}
+              onClick={() => setMood(m)}
+              className={cn(
+                "w-12 h-12 rounded-full flex items-center justify-center transition-all",
+                mood === m ? "bg-[#DDE2D1] scale-110 shadow-sm" : "opacity-50"
+              )}
+            >
+              <MoodIcon mood={m} size={28} active={mood === m} />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Sou grato por...</h3>
+          <p className="text-xs text-gray-400 italic">Três pequenas coisas que iluminaram seu dia.</p>
+        </div>
+        <div className="space-y-3">
+          {gratitudes.map((g, i) => (
+            <input 
+              key={i}
+              type="text"
+              placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por último..."}
+              className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none italic text-gray-600"
+              value={g}
+              onChange={(e) => {
+                const newG = [...gratitudes];
+                newG[i] = e.target.value;
+                setGratitudes(newG);
+              }}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Categorias</h3>
+        <div className="flex flex-wrap gap-2">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => {
+                if (selectedCategories.includes(cat)) {
+                  setSelectedCategories(selectedCategories.filter(c => c !== cat));
+                } else {
+                  setSelectedCategories([...selectedCategories, cat]);
+                }
+              }}
+              className={cn(
+                "px-4 py-2 rounded-full text-xs font-bold transition-all border",
+                selectedCategories.includes(cat) 
+                  ? "bg-[#4B5E40] text-white border-[#4B5E40]" 
+                  : "bg-[#F5F5F0] text-gray-500 border-transparent"
+              )}
+            >
+              {cat} {selectedCategories.includes(cat) && <Check size={12} className="inline ml-1" />}
+            </button>
+          ))}
+          <button className="w-10 h-10 rounded-full bg-white border border-dashed border-gray-300 flex items-center justify-center text-gray-400">
+            <Plus size={20} />
+          </button>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Notas livres</h3>
+        <textarea 
+          placeholder="O que mais está em sua mente hoje?"
+          className="w-full h-40 px-6 py-6 bg-[#F5F5F0] rounded-[32px] border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none resize-none text-gray-600"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </section>
+
+      <Button onClick={handleSave} className="w-full py-5 text-lg shadow-xl shadow-[#4B5E40]/20">Salvar Registro</Button>
+    </div>
+  );
+};
+
+const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
+  const [view, setView] = useState<'lista' | 'calendario'>('lista');
+  const [search, setSearch] = useState('');
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+
+  const filteredEntries = entries.filter(e => 
+    e.notes.toLowerCase().includes(search.toLowerCase()) || 
+    e.gratitudes.some(g => g.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const monthDays = useMemo(() => {
+    const start = startOfWeek(startOfMonth(currentMonth));
+    const end = endOfWeek(endOfMonth(currentMonth));
+    return eachDayOfInterval({ start, end });
+  }, [currentMonth]);
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex justify-between items-center">
+        <div className="w-10 h-10 rounded-full overflow-hidden">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mariana" alt="User" />
+        </div>
+        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Histórico</h2>
+        <button className="text-gray-400"><Bell size={20} /></button>
+      </header>
+
+      <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
+        <button 
+          onClick={() => setView('lista')}
+          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'lista' ? "bg-[#4B5E40] text-white shadow-sm" : "text-gray-400")}
+        >
+          Lista
+        </button>
+        <button 
+          onClick={() => setView('calendario')}
+          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'calendario' ? "bg-[#4B5E40] text-white shadow-sm" : "text-gray-400")}
+        >
+          Calendário
+        </button>
+      </div>
+
+      {view === 'lista' ? (
+        <div className="space-y-6">
+          <div className="relative">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <input 
+              type="text" 
+              placeholder="Buscar nas memórias..." 
+              className="w-full pl-12 pr-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 outline-none"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+            {['Todos', 'Gratidão', 'Paz', 'Alegria'].map(filter => (
+              <button key={filter} className={cn("px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all", filter === 'Todos' ? "bg-[#4B5E40] text-white border-[#4B5E40]" : "bg-[#F5F5F0] text-gray-500 border-transparent")}>
+                {filter}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-8 relative before:absolute before:left-[11px] before:top-4 before:bottom-4 before:w-px before:bg-gray-100">
+            {filteredEntries.map((entry, i) => (
+              <div key={entry.id} className="relative pl-10">
+                <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-white border-4 border-[#4B5E40] z-10 shadow-sm" />
+                <Card className="space-y-4">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">{format(new Date(entry.date), "d 'de' MMMM", { locale: ptBR })}</h4>
+                      <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">{format(new Date(entry.date), "EEEE", { locale: ptBR })}</p>
+                    </div>
+                    <div className="px-3 py-1 bg-[#F2F4ED] rounded-lg flex items-center gap-2">
+                      <MoodIcon mood={entry.mood} size={14} active />
+                      <span className="text-[10px] font-bold text-[#4B5E40] uppercase tracking-wider">{entry.mood}</span>
+                    </div>
+                  </div>
+                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed">
+                    "{entry.gratitudes[0] || entry.notes.substring(0, 100)}"
+                  </p>
+                  <p className="text-sm text-gray-500 leading-relaxed">
+                    {entry.notes.substring(0, 120)}...
+                  </p>
+                  <div className="flex gap-4 pt-2">
+                    <div className="flex items-center gap-1.5 text-blue-500">
+                      <Droplets size={14} />
+                      <span className="text-[10px] font-bold tracking-wider">{entry.hydration_ml / 1000}L / 3L</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-purple-500">
+                      <Moon size={14} />
+                      <span className="text-[10px] font-bold tracking-wider">{entry.sleep_hours}h 00m</span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center pt-2 border-t border-black/5">
+                    <div className="flex -space-x-2">
+                      {entry.categories.slice(0, 2).map(cat => (
+                        <div key={cat} className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm flex items-center justify-center text-xs">
+                          {cat[0]}
+                        </div>
+                      ))}
+                    </div>
+                    <button className="text-[10px] font-bold text-gray-400 tracking-widest uppercase flex items-center gap-1">
+                      Ver mais <ChevronRight size={12} />
+                    </button>
+                  </div>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          <div className="flex justify-between items-center px-2">
+            <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="text-gray-400"><ArrowLeft size={20} /></button>
+            <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">{format(currentMonth, "MMMM yyyy", { locale: ptBR })}</h3>
+            <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="text-gray-400 rotate-180"><ArrowLeft size={20} /></button>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center">
+            {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(d => (
+              <div key={d} className="text-[10px] font-bold text-gray-300 py-2 uppercase tracking-widest">{d}</div>
+            ))}
+            {monthDays.map((day, i) => {
+              const entry = entries.find(e => isSameDay(new Date(e.date), day));
+              const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+              const isToday = isSameDay(day, new Date());
+
+              return (
+                <div key={i} className="aspect-square flex flex-col items-center justify-center relative">
+                  <span className={cn(
+                    "text-sm font-medium w-8 h-8 flex items-center justify-center rounded-full transition-all",
+                    !isCurrentMonth ? "text-gray-200" : "text-gray-600",
+                    isToday ? "bg-[#4B5E40] text-white shadow-lg" : ""
+                  )}>
+                    {format(day, 'd')}
+                  </span>
+                  {entry && (
+                    <div className="absolute bottom-1 w-1 h-1 rounded-full bg-[#4B5E40]" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-center gap-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-[#4B5E40]" /> Feliz / Energizado
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-purple-400" /> Calmo / Sereno
+            </div>
+          </div>
+
+          <section className="space-y-4">
+            <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">Registros do dia</h4>
+            {entries.filter(e => isSameDay(new Date(e.date), new Date())).map(entry => (
+              <Card key={entry.id} className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
+                      <MoodIcon mood={entry.mood} size={24} active />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Humor Predominante</p>
+                      <h5 className="text-lg font-serif font-bold text-[#1A1A1A]">{entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)} e Grato</h5>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="px-3 py-1 bg-gray-100 rounded-lg text-[10px] font-bold text-gray-400">10:30 AM</span>
+                    <button className="text-red-300"><Trash2 size={16} /></button>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-500 italic leading-relaxed">
+                  "{entry.notes}"
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {entry.categories.map(cat => (
+                    <span key={cat} className="px-4 py-1.5 bg-[#F5F5F0] rounded-full text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+                      <Activity size={12} /> {cat}
+                    </span>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-3 pt-2">
+                  <div className="bg-[#F5F5F0] p-4 rounded-2xl flex items-center gap-3">
+                    <div className="w-8 h-8 bg-white rounded-xl flex items-center justify-center text-blue-500 shadow-sm">
+                      <Droplets size={16} />
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold text-gray-400 tracking-widest uppercase">Hidratação</p>
+                      <p className="text-xs font-bold text-gray-700">{entry.hydration_ml / 1000} Litros</p>
+                    </div>
+                  </div>
+                  <div className="bg-[#F5F5F0] p-4 rounded-2xl flex items-center gap-3">
+                    <div className="w-8 h-8 bg-white rounded-xl flex items-center justify-center text-purple-500 shadow-sm">
+                      <Moon size={16} />
+                    </div>
+                    <div>
+                      <p className="text-[8px] font-bold text-gray-400 tracking-widest uppercase">Sono</p>
+                      <p className="text-xs font-bold text-gray-700">{entry.sleep_hours}h 45m</p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </section>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const ProfileScreen = ({ user, profile, onLogout, onNavigate }: { 
+  user: FirebaseUser, 
+  profile: UserProfile | null, 
+  onLogout: () => void,
+  onNavigate: (screen: string) => void
+}) => {
+  const menuItems = [
+    { id: 'stats', icon: Activity, label: 'Minhas Estatísticas', color: 'text-blue-500', bg: 'bg-blue-50' },
+    { id: 'categories', icon: Heart, label: 'Minhas Categorias', color: 'text-emerald-500', bg: 'bg-emerald-50' },
+    { id: 'goals', icon: Settings, label: 'Metas de Bem-estar', color: 'text-amber-500', bg: 'bg-amber-50' },
+    { id: 'notifications', icon: Bell, label: 'Notificações', color: 'text-indigo-500', bg: 'bg-indigo-50' },
+  ];
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex justify-between items-center">
+        <div className="w-10 h-10 rounded-full overflow-hidden">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mariana" alt="User" />
+        </div>
+        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Perfil</h2>
+        <button className="text-gray-400"><Bell size={20} /></button>
+      </header>
+
+      <div className="flex flex-col items-center text-center space-y-4">
+        <div className="relative">
+          <div className="w-32 h-32 rounded-[40px] overflow-hidden border-4 border-white shadow-xl">
+            <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
+          </div>
+          <button className="absolute bottom-0 right-0 w-10 h-10 bg-[#4B5E40] rounded-full border-4 border-white flex items-center justify-center text-white shadow-lg">
+            <Edit2 size={16} />
+          </button>
+        </div>
+        <div>
+          <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">{profile?.displayName || user.displayName || 'Usuário'}</h3>
+          <p className="text-xs text-gray-400 tracking-wider uppercase mt-1">Jornalismo Diário • Membro desde 2023</p>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        <h4 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Configurações Gerais</h4>
+        <Card className="p-2 space-y-1">
+          {menuItems.map((item) => (
+            <button 
+              key={item.id}
+              onClick={() => onNavigate(item.id)}
+              className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-2xl transition-all group"
+            >
+              <div className="flex items-center gap-4">
+                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-all group-hover:scale-110", item.bg, item.color)}>
+                  <item.icon size={20} />
+                </div>
+                <span className="font-medium text-gray-700">{item.label}</span>
+              </div>
+              <ChevronRight size={18} className="text-gray-300" />
+            </button>
+          ))}
+          <div className="w-full flex items-center justify-between p-4">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500">
+                <Moon size={20} />
+              </div>
+              <span className="font-medium text-gray-700">Tema Escuro</span>
+            </div>
+            <div className="w-12 h-6 bg-gray-200 rounded-full relative p-1 cursor-pointer">
+              <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
+            </div>
+          </div>
+          <button className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-2xl transition-all group">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500">
+                <Activity size={20} />
+              </div>
+              <span className="font-medium text-gray-700">Privacidade e Dados</span>
+            </div>
+            <ChevronRight size={18} className="text-gray-300" />
+          </button>
+        </Card>
+      </div>
+
+      <button 
+        onClick={onLogout}
+        className="w-full flex items-center justify-center gap-2 py-4 text-red-400 font-bold hover:bg-red-50 rounded-2xl transition-all"
+      >
+        <LogOut size={20} />
+        Sair da conta
+      </button>
+
+      <div className="text-center space-y-1 pt-4">
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 2.4.0 • Feito com intenção</p>
+      </div>
+    </div>
+  );
+};
+
+const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile | null, onUpdateGoals: (h: number, s: number) => void, onBack: () => void }) => {
+  const [hydration, setHydration] = useState(profile?.hydrationGoal || 2.4);
+  const [sleep, setSleep] = useState(profile?.sleepGoal || 8);
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex items-center gap-4">
+        <button onClick={onBack} className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400">
+          <ArrowLeft size={20} />
+        </button>
+        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Configurações</h2>
+      </header>
+
+      <div className="space-y-4">
+        <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Metas de Bem-estar</h3>
+        <p className="text-sm text-gray-400 leading-relaxed">
+          O equilíbrio entre o corpo e a mente começa com pequenos rituais diários. Definir metas realistas de hidratação e descanso transforma sua rotina em um ato de autocuidado consciente.
+        </p>
+      </div>
+
+      <div className="space-y-6">
+        <Card className="space-y-8">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center">
+              <Droplets size={24} />
+            </div>
+            <div>
+              <h4 className="font-serif font-bold text-lg">Meta de Hidratação Diária</h4>
+              <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Recomendação: 2L a 3L</p>
+            </div>
+          </div>
+          <div className="text-center space-y-6">
+            <span className="text-6xl font-serif font-bold text-[#1A1A1A]">{hydration.toFixed(1)}<span className="text-2xl ml-1">L</span></span>
+            <div className="flex items-center gap-4">
+              <button onClick={() => setHydration(Math.max(0, hydration - 0.1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">-</button>
+              <input 
+                type="range" 
+                min="0" max="5" step="0.1" 
+                value={hydration} 
+                onChange={(e) => setHydration(parseFloat(e.target.value))}
+                className="flex-1 h-1.5 bg-gray-100 rounded-full appearance-none accent-[#4B5E40]"
+              />
+              <button onClick={() => setHydration(Math.min(5, hydration + 0.1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">+</button>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="space-y-8">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-purple-50 text-purple-500 rounded-2xl flex items-center justify-center">
+              <Moon size={24} />
+            </div>
+            <div>
+              <h4 className="font-serif font-bold text-lg">Meta de Sono Ideal</h4>
+              <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Recomendação: 7H a 9H</p>
+            </div>
+          </div>
+          <div className="text-center space-y-6">
+            <span className="text-6xl font-serif font-bold text-[#1A1A1A]">{sleep}<span className="text-2xl ml-1">h</span></span>
+            <div className="flex items-center gap-4">
+              <button onClick={() => setSleep(Math.max(0, sleep - 1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">-</button>
+              <input 
+                type="range" 
+                min="0" max="12" step="1" 
+                value={sleep} 
+                onChange={(e) => setSleep(parseInt(e.target.value))}
+                className="flex-1 h-1.5 bg-gray-100 rounded-full appearance-none accent-[#4B5E40]"
+              />
+              <button onClick={() => setSleep(Math.min(12, sleep + 1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">+</button>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <Button onClick={() => onUpdateGoals(hydration, sleep)} className="w-full py-5 text-lg shadow-xl shadow-[#4B5E40]/20">Salvar Alterações</Button>
+      <p className="text-center text-[10px] font-bold text-gray-300 tracking-widest uppercase">Última atualização: Hoje, 08:30</p>
+    </div>
+  );
+};
+
+const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
+  const chartData = useMemo(() => {
+    const moodMap = { triste: 1, reflexivo: 2, calmo: 3, feliz: 4, radiante: 5 };
+    return entries.slice(0, 7).reverse().map(e => ({
+      name: format(new Date(e.date), 'EEE', { locale: ptBR }).toUpperCase(),
+      mood: moodMap[e.mood]
+    }));
+  }, [entries]);
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400">
+            <ArrowLeft size={20} />
+          </button>
+          <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Estatísticas</h2>
+        </div>
+        <button className="text-gray-400"><Settings size={20} /></button>
+      </header>
+
+      <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
+        {['Semana', 'Mês', 'Ano'].map(t => (
+          <button key={t} className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", t === 'Semana' ? "bg-white text-[#4B5E40] shadow-sm" : "text-gray-400")}>
+            {t}
+          </button>
+        ))}
+      </div>
+
+      <section className="space-y-4">
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tendência de Humor</h3>
+        <Card className="h-64 p-4">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData}>
+              <defs>
+                <linearGradient id="colorMood" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#4B5E40" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#4B5E40" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#ccc' }} />
+              <YAxis hide domain={[0, 6]} />
+              <Tooltip />
+              <Area type="monotone" dataKey="mood" stroke="#4B5E40" strokeWidth={3} fillOpacity={1} fill="url(#colorMood)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Card>
+      </section>
+
+      <div className="grid grid-cols-2 gap-4">
+        <Card className="space-y-2">
+          <div className="flex items-center gap-2 text-purple-500">
+            <Moon size={16} />
+            <span className="text-[10px] font-bold tracking-widest uppercase">Sono</span>
+          </div>
+          <p className="text-3xl font-serif font-bold text-[#1A1A1A]">7.2h</p>
+          <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">+15% vs média</p>
+        </Card>
+        <Card className="space-y-2">
+          <div className="flex items-center gap-2 text-blue-500">
+            <Droplets size={16} />
+            <span className="text-[10px] font-bold tracking-widest uppercase">Hidratação</span>
+          </div>
+          <p className="text-3xl font-serif font-bold text-[#1A1A1A]">2.1L</p>
+          <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Meta atingida</p>
+        </Card>
+      </div>
+
+      <section className="space-y-4">
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tags mais comuns</h3>
+        <div className="flex flex-wrap gap-2">
+          {['Gratidão', 'Família', 'Natureza', 'Meditação', 'Trabalho', 'Leitura'].map(tag => (
+            <span key={tag} className={cn("px-6 py-3 rounded-full text-xs font-bold border transition-all", tag === 'Gratidão' ? "bg-purple-50 text-purple-500 border-purple-100" : tag === 'Natureza' ? "bg-emerald-50 text-emerald-500 border-emerald-100" : "bg-gray-50 text-gray-500 border-gray-100")}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Conquistas</h3>
+        <Card className="bg-[#4B5E40] text-white border-none flex items-center gap-6 p-8">
+          <div className="w-16 h-16 bg-white/10 rounded-[24px] flex items-center justify-center text-white">
+            <Activity size={32} />
+          </div>
+          <div className="space-y-1">
+            <h4 className="text-lg font-serif font-bold italic">Consistência em Foco</h4>
+            <p className="text-xs text-white/70 leading-relaxed">Você manteve sua meta de hidratação por 5 dias seguidos. Continue com esse ritmo!</p>
+          </div>
+        </Card>
+      </section>
+    </div>
+  );
+};
+
+// --- Main App ---
+
+export default function App() {
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [activeTab, setActiveTab] = useState('home');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (u) {
+        // Fetch or create profile
+        const profileRef = doc(db, 'users', u.uid);
+        const profileSnap = await getDoc(profileRef);
+        
+        if (profileSnap.exists()) {
+          setProfile(profileSnap.data() as UserProfile);
+        } else {
+          const newProfile: UserProfile = {
+            uid: u.uid,
+            displayName: u.displayName,
+            email: u.email,
+            photoURL: u.photoURL,
+            streak: 0,
+            totalGratitudes: 0,
+            hydrationGoal: 2.4,
+            sleepGoal: 8,
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(profileRef, newProfile);
+          setProfile(newProfile);
+        }
+
+        // Listen for entries
+        const entriesQuery = query(
+          collection(db, 'users', u.uid, 'entries'),
+          orderBy('date', 'desc'),
+          limit(50)
+        );
+        onSnapshot(entriesQuery, (snap) => {
+          const e = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as JournalEntry));
+          setEntries(e);
+        }, (err) => handleFirestoreError(err, OperationType.LIST, 'entries'));
+      }
+      setLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleAddHydration = async (ml: number) => {
+    if (!user) return;
+    const today = new Date().toISOString().split('T')[0];
+    const todayEntry = entries.find(e => e.date.startsWith(today));
+
+    if (todayEntry) {
+      const entryRef = doc(db, 'users', user.uid, 'entries', todayEntry.id!);
+      await updateDoc(entryRef, { hydration_ml: todayEntry.hydration_ml + ml });
+    } else {
+      const entriesRef = collection(db, 'users', user.uid, 'entries');
+      await addDoc(entriesRef, {
+        uid: user.uid,
+        date: new Date().toISOString(),
+        mood: 'calmo',
+        gratitudes: [],
+        notes: '',
+        categories: [],
+        hydration_ml: ml,
+        sleep_hours: 0,
+        createdAt: new Date().toISOString()
+      });
+    }
+  };
+
+  const handleSaveEntry = async (entry: Partial<JournalEntry>) => {
+    if (!user) return;
+    try {
+      const entriesRef = collection(db, 'users', user.uid, 'entries');
+      await addDoc(entriesRef, {
+        ...entry,
+        uid: user.uid,
+        createdAt: new Date().toISOString()
+      });
+      
+      // Update profile stats
+      const profileRef = doc(db, 'users', user.uid);
+      await updateDoc(profileRef, {
+        totalGratitudes: (profile?.totalGratitudes || 0) + 1,
+        streak: (profile?.streak || 0) + 1 // Simple logic for now
+      });
+
+      setActiveTab('home');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'entries');
+    }
+  };
+
+  const handleUpdateGoals = async (h: number, s: number) => {
+    if (!user) return;
+    const profileRef = doc(db, 'users', user.uid);
+    await updateDoc(profileRef, { hydrationGoal: h, sleepGoal: s });
+    setProfile(prev => prev ? { ...prev, hydrationGoal: h, sleepGoal: s } : null);
+    setActiveTab('profile');
+  };
+
+  const handleAddSleep = async (hours: number) => {
+    if (!user) return;
+    const today = new Date().toISOString().split('T')[0];
+    const todayEntry = entries.find(e => e.date.startsWith(today));
+
+    if (todayEntry) {
+      const entryRef = doc(db, 'users', user.uid, 'entries', todayEntry.id!);
+      await updateDoc(entryRef, { sleep_hours: hours });
+    } else {
+      const entriesRef = collection(db, 'users', user.uid, 'entries');
+      await addDoc(entriesRef, {
+        uid: user.uid,
+        date: new Date().toISOString(),
+        mood: 'calmo',
+        gratitudes: [],
+        notes: '',
+        categories: [],
+        hydration_ml: 0,
+        sleep_hours: hours,
+        createdAt: new Date().toISOString()
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FDFDFB] flex items-center justify-center">
+        <motion.div 
+          animate={{ rotate: 360 }}
+          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+          className="w-12 h-12 border-4 border-[#4B5E40]/20 border-t-[#4B5E40] rounded-full"
+        />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen onLogin={() => {}} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FDFDFB] font-sans text-[#1A1A1A]">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -10 }}
+          transition={{ duration: 0.2 }}
+        >
+          {activeTab === 'home' && (
+            <HomeScreen 
+              user={user} 
+              profile={profile} 
+              entries={entries} 
+              onAddHydration={handleAddHydration}
+              onAddSleep={handleAddSleep}
+            />
+          )}
+          {activeTab === 'history' && <HistoryScreen entries={entries} />}
+          {activeTab === 'register' && <RegisterScreen onSave={handleSaveEntry} />}
+          {activeTab === 'profile' && (
+            <ProfileScreen 
+              user={user} 
+              profile={profile} 
+              onLogout={() => signOut(auth)} 
+              onNavigate={setActiveTab}
+            />
+          )}
+          {activeTab === 'goals' && (
+            <GoalsScreen 
+              profile={profile} 
+              onUpdateGoals={handleUpdateGoals} 
+              onBack={() => setActiveTab('profile')} 
+            />
+          )}
+          {activeTab === 'stats' && <StatisticsScreen entries={entries} />}
+        </motion.div>
+      </AnimatePresence>
+
+      {activeTab !== 'goals' && activeTab !== 'stats' && (
+        <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      )}
+    </div>
+  );
+}
