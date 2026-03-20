@@ -24,6 +24,8 @@ export default defineConfig(({mode}) => {
           theme_color: '#4B5E40',
           background_color: '#FDFDFB',
           display: 'standalone',
+          start_url: '/',
+          scope: '/',
           icons: [
             {
               src: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gratitude&backgroundColor=4B5E40',
