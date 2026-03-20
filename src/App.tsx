@@ -59,7 +59,7 @@ import {
   limit, 
   Timestamp 
 } from 'firebase/firestore';
-import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, addMonths, subMonths } from 'date-fns';
+import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, addMonths, subMonths, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { 
   LineChart, 
@@ -153,9 +153,6 @@ const Navbar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: 
 // --- Screens ---
 
 const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-
   const handleGoogleLogin = async () => {
     try {
       await signInWithPopup(auth, googleProvider);
@@ -181,57 +178,30 @@ const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
         <p className="text-[#4B5E40] font-serif italic opacity-70">Cultive sua paz</p>
       </motion.div>
 
-      <div className="w-full max-w-sm space-y-4">
-        <input 
-          type="email" 
-          placeholder="E-mail" 
-          className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input 
-          type="password" 
-          placeholder="Senha" 
-          className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <Button className="w-full py-4 shadow-lg shadow-[#4B5E40]/20">Entrar</Button>
-
-        <div className="flex items-center gap-4 py-4">
-          <div className="h-px flex-1 bg-black/5"></div>
-          <span className="text-[10px] font-bold text-gray-400 tracking-[0.2em] uppercase">ou continue com</span>
-          <div className="h-px flex-1 bg-black/5"></div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <button 
-            onClick={handleGoogleLogin}
-            className="flex items-center justify-center gap-3 py-4 bg-white rounded-2xl border border-black/5 shadow-sm hover:bg-gray-50 transition-all"
-          >
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5" alt="Google" />
-            <span className="text-sm font-medium">Google</span>
-          </button>
-          <button className="flex items-center justify-center gap-3 py-4 bg-white rounded-2xl border border-black/5 shadow-sm hover:bg-gray-50 transition-all">
-            <div className="w-5 h-5 bg-black rounded-full flex items-center justify-center text-white text-[10px]"></div>
-            <span className="text-sm font-medium">Apple</span>
-          </button>
-        </div>
-
-        <p className="text-sm text-gray-500 pt-8">
-          Ainda não tem uma conta? <button className="text-[#4B5E40] font-bold">Criar conta</button>
+      <div className="w-full max-w-sm pt-8">
+        <button 
+          onClick={handleGoogleLogin}
+          className="w-full flex items-center justify-center gap-4 py-5 bg-white rounded-3xl border border-black/5 shadow-xl shadow-black/5 hover:bg-gray-50 transition-all active:scale-95"
+        >
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-6 h-6" alt="Google" />
+          <span className="text-base font-bold text-[#1A1A1A]">Continuar com Google</span>
+        </button>
+        
+        <p className="text-[10px] font-bold text-gray-300 tracking-[0.2em] uppercase mt-12">
+          Acesso seguro via Google Authentication
         </p>
       </div>
     </div>
   );
 };
 
-const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep }: { 
+const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavigate }: { 
   user: FirebaseUser, 
   profile: UserProfile | null, 
   entries: JournalEntry[],
   onAddHydration: (ml: number) => void,
-  onAddSleep: (hours: number) => void
+  onAddSleep: (hours: number) => void,
+  onNavigate: (tab: string) => void
 }) => {
   const latestEntry = entries[0];
   const todayEntry = entries.find(e => isSameDay(new Date(e.date), new Date()));
@@ -289,7 +259,11 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep }: {
         <div className="relative z-10 space-y-4">
           <h3 className="text-2xl font-serif font-bold leading-tight">Como você se sente agora?</h3>
           <p className="text-white/70 text-sm leading-relaxed">Um pequeno registro pode trazer uma grande clareza para o seu dia.</p>
-          <Button variant="secondary" className="w-full flex items-center justify-center gap-2 py-4">
+          <Button 
+            variant="secondary" 
+            className="w-full flex items-center justify-center gap-2 py-4"
+            onClick={() => onNavigate('register')}
+          >
             <Edit2 size={18} />
             Fazer Registro Completo
           </Button>
@@ -990,18 +964,46 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [loading, setLoading] = useState(true);
 
+  const calculateStreak = useCallback((journalEntries: JournalEntry[]) => {
+    if (journalEntries.length === 0) return 0;
+    const uniqueDays = Array.from(new Set(journalEntries.map(e => e.date.split('T')[0]))).sort().reverse();
+    
+    let streak = 0;
+    let currentDate = new Date();
+    const todayStr = currentDate.toISOString().split('T')[0];
+    
+    if (uniqueDays[0] !== todayStr) {
+      const yesterday = subDays(new Date(), 1);
+      const yesterdayStr = yesterday.toISOString().split('T')[0];
+      if (uniqueDays[0] !== yesterdayStr) return 0;
+      currentDate = yesterday;
+    }
+    
+    for (const dayStr of uniqueDays) {
+      const expectedDateStr = currentDate.toISOString().split('T')[0];
+      if (dayStr === expectedDateStr) {
+        streak++;
+        currentDate = subDays(currentDate, 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }, []);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (u) {
-        // Fetch or create profile
         const profileRef = doc(db, 'users', u.uid);
         const profileSnap = await getDoc(profileRef);
+        let currentProfile: UserProfile | null = null;
         
         if (profileSnap.exists()) {
-          setProfile(profileSnap.data() as UserProfile);
+          currentProfile = profileSnap.data() as UserProfile;
+          setProfile(currentProfile);
         } else {
-          const newProfile: UserProfile = {
+          currentProfile = {
             uid: u.uid,
             displayName: u.displayName,
             email: u.email,
@@ -1012,8 +1014,8 @@ export default function App() {
             sleepGoal: 8,
             createdAt: new Date().toISOString()
           };
-          await setDoc(profileRef, newProfile);
-          setProfile(newProfile);
+          await setDoc(profileRef, currentProfile);
+          setProfile(currentProfile);
         }
 
         // Listen for entries
@@ -1022,15 +1024,22 @@ export default function App() {
           orderBy('date', 'desc'),
           limit(50)
         );
-        onSnapshot(entriesQuery, (snap) => {
+        onSnapshot(entriesQuery, async (snap) => {
           const e = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as JournalEntry));
           setEntries(e);
+
+          // Auto-correct streak if needed
+          const correctStreak = calculateStreak(e);
+          if (currentProfile && currentProfile.streak !== correctStreak) {
+            await updateDoc(profileRef, { streak: correctStreak });
+            setProfile(prev => prev ? { ...prev, streak: correctStreak } : null);
+          }
         }, (err) => handleFirestoreError(err, OperationType.LIST, 'entries'));
       }
       setLoading(false);
     });
     return unsubscribe;
-  }, []);
+  }, [calculateStreak]);
 
   const handleAddHydration = async (ml: number) => {
     if (!user) return;
@@ -1060,19 +1069,29 @@ export default function App() {
     if (!user) return;
     try {
       const entriesRef = collection(db, 'users', user.uid, 'entries');
+      const now = new Date().toISOString();
       await addDoc(entriesRef, {
         ...entry,
         uid: user.uid,
-        createdAt: new Date().toISOString()
+        createdAt: now
       });
       
-      // Update profile stats
+      const today = new Date();
+      const lastEntry = entries[0];
+      const hasEntryToday = lastEntry && isSameDay(new Date(lastEntry.date), today);
+      
       const profileRef = doc(db, 'users', user.uid);
-      await updateDoc(profileRef, {
+      const updates: any = {
         totalGratitudes: (profile?.totalGratitudes || 0) + 1,
-        streak: (profile?.streak || 0) + 1 // Simple logic for now
-      });
+      };
 
+      if (!hasEntryToday) {
+        const yesterday = subDays(today, 1);
+        const hasEntryYesterday = lastEntry && isSameDay(new Date(lastEntry.date), yesterday);
+        updates.streak = hasEntryYesterday ? (profile?.streak || 0) + 1 : 1;
+      }
+
+      await updateDoc(profileRef, updates);
       setActiveTab('home');
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, 'entries');
@@ -1144,6 +1163,7 @@ export default function App() {
               entries={entries} 
               onAddHydration={handleAddHydration}
               onAddSleep={handleAddSleep}
+              onNavigate={setActiveTab}
             />
           )}
           {activeTab === 'history' && <HistoryScreen entries={entries} />}

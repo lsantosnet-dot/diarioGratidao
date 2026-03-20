@@ -28,19 +28,19 @@ export default defineConfig(({mode}) => {
           scope: '/',
           icons: [
             {
-              src: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gratitude&backgroundColor=4B5E40',
+              src: 'icon-192.png',
               sizes: '192x192',
-              type: 'image/svg+xml'
+              type: 'image/png'
             },
             {
-              src: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gratitude&backgroundColor=4B5E40',
+              src: 'icon-512.png',
               sizes: '512x512',
-              type: 'image/svg+xml'
+              type: 'image/png'
             },
             {
-              src: 'https://api.dicebear.com/7.x/avataaars/svg?seed=gratitude&backgroundColor=4B5E40',
+              src: 'icon-512.png',
               sizes: '512x512',
-              type: 'image/svg+xml',
+              type: 'image/png',
               purpose: 'any maskable'
             }
           ]
