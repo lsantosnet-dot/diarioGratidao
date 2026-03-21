@@ -12,5 +12,11 @@
         "destination": "/index.html"
       }
     ]
-  }
+  },
+  "firestore": [
+    {
+      "database": "ai-studio-a581c5a5-b368-465a-8826-dc150251d7b7",
+      "rules": "firestore.rules"
+    }
+  ]
 }

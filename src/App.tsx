@@ -1,78 +1,79 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  Home, 
-  History, 
-  PlusCircle, 
-  User, 
-  Droplets, 
-  Moon, 
-  ChevronRight, 
-  Bell, 
-  Settings, 
-  LogOut, 
-  Plus, 
-  Trash2, 
-  Edit2, 
-  Search, 
-  Calendar as CalendarIcon, 
-  Sun, 
-  Cloud, 
-  Smile, 
-  Meh, 
-  Frown, 
-  Heart, 
-  Briefcase, 
-  Activity, 
-  TreePine, 
-  Plane, 
-  Check, 
+import {
+  Home,
+  History,
+  PlusCircle,
+  User,
+  Droplets,
+  Moon,
+  ChevronRight,
+  Bell,
+  Settings,
+  LogOut,
+  Plus,
+  Trash2,
+  Edit2,
+  Search,
+  Calendar as CalendarIcon,
+  Sun,
+  Cloud,
+  Smile,
+  Meh,
+  Frown,
+  Heart,
+  Briefcase,
+  Activity,
+  TreePine,
+  Plane,
+  Check,
   X,
   ArrowLeft,
   Quote
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  auth, 
-  db, 
-  googleProvider, 
-  handleFirestoreError, 
-  OperationType 
+import {
+  auth,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  OperationType
 } from './firebase';
-import { 
-  signInWithPopup, 
-  signOut, 
-  onAuthStateChanged, 
-  User as FirebaseUser 
+import {
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  User as FirebaseUser
 } from 'firebase/auth';
-import { 
-  doc, 
-  getDoc, 
-  setDoc, 
-  collection, 
-  query, 
-  where, 
-  onSnapshot, 
-  addDoc, 
-  updateDoc, 
-  deleteDoc, 
-  orderBy, 
-  limit, 
-  Timestamp 
+import {
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  query,
+  where,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  orderBy,
+  limit,
+  Timestamp,
+  getDocs
 } from 'firebase/firestore';
 import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, addMonths, subMonths, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area 
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  AreaChart,
+  Area
 } from 'recharts';
-import { Mood, UserProfile, JournalEntry, Category } from './types';
+import { Mood, UserProfile, JournalEntry, Category, Quote as QuoteType } from './types';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -83,11 +84,11 @@ function cn(...inputs: ClassValue[]) {
 
 // --- Components ---
 
-const Button = ({ 
-  children, 
-  className, 
-  variant = 'primary', 
-  ...props 
+const Button = ({
+  children,
+  className,
+  variant = 'primary',
+  ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'outline' | 'ghost' }) => {
   const variants = {
     primary: 'bg-[#4B5E40] text-white hover:bg-[#3D4D34]',
@@ -96,8 +97,8 @@ const Button = ({
     ghost: 'text-[#4B5E40] hover:bg-[#F5F5F0]'
   };
   return (
-    <button 
-      className={cn('px-6 py-3 rounded-2xl font-medium transition-all active:scale-95 disabled:opacity-50', variants[variant], className)} 
+    <button
+      className={cn('px-6 py-3 rounded-2xl font-medium transition-all active:scale-95 disabled:opacity-50', variants[variant], className)}
       {...props}
     >
       {children}
@@ -164,7 +165,7 @@ const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
 
   return (
     <div className="min-h-screen bg-[#FDFDFB] flex flex-col items-center justify-center p-8 text-center">
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="mb-12"
@@ -179,14 +180,14 @@ const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
       </motion.div>
 
       <div className="w-full max-w-sm pt-8">
-        <button 
+        <button
           onClick={handleGoogleLogin}
           className="w-full flex items-center justify-center gap-4 py-5 bg-white rounded-3xl border border-black/5 shadow-xl shadow-black/5 hover:bg-gray-50 transition-all active:scale-95"
         >
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-6 h-6" alt="Google" />
           <span className="text-base font-bold text-[#1A1A1A]">Continuar com Google</span>
         </button>
-        
+
         <p className="text-[10px] font-bold text-gray-300 tracking-[0.2em] uppercase mt-12">
           Acesso seguro via Google Authentication
         </p>
@@ -195,14 +196,48 @@ const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
   );
 };
 
-const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavigate }: { 
-  user: FirebaseUser, 
-  profile: UserProfile | null, 
+const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavigate }: {
+  user: FirebaseUser,
+  profile: UserProfile | null,
   entries: JournalEntry[],
   onAddHydration: (ml: number) => void,
   onAddSleep: (hours: number) => void,
   onNavigate: (tab: string) => void
 }) => {
+  const [quote, setQuote] = useState<QuoteType | null>(null);
+
+  useEffect(() => {
+    const fetchQuote = async () => {
+      try {
+        const quotesCol = collection(db, 'quotes');
+        const qSnapshot = await getDocs(quotesCol);
+
+        if (!qSnapshot.empty) {
+          const allQuotes = qSnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          })) as QuoteType[];
+
+          const randomIndex = Math.floor(Math.random() * allQuotes.length);
+          setQuote(allQuotes[randomIndex]);
+        } else {
+          setQuote({
+            text: "A gratidão é a memória do coração.",
+            author: "Antístenes"
+          });
+        }
+      } catch (error) {
+        console.error("Erro ao buscar citação:", error);
+        setQuote({
+          text: "A gratidão transforma o que temos em suficiente.",
+          author: "Melody Beattie"
+        });
+      }
+    };
+
+    fetchQuote();
+  }, []);
+
   const latestEntry = entries[0];
   const todayEntry = entries.find(e => isSameDay(new Date(e.date), new Date()));
 
@@ -242,15 +277,36 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
         </Card>
       </div>
 
-      <Card className="bg-white border-none shadow-xl shadow-black/5 relative overflow-hidden">
+      <Card className="bg-white border-none shadow-xl shadow-black/5 relative overflow-hidden min-h-[160px] flex items-center justify-center">
         <div className="absolute -top-4 -left-4 text-[#F5F5F0] opacity-50">
           <Quote size={80} />
         </div>
-        <div className="relative z-10 text-center py-4">
-          <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed mb-4">
-            "A gratidão é a memória do coração."
-          </p>
-          <p className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">— Jean Baptiste Massieu</p>
+        <div className="relative z-10 text-center py-4 px-2">
+          {quote ? (
+            <>
+              <motion.p 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                key={quote.text}
+                className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed mb-4"
+              >
+                "{quote.text}"
+              </motion.p>
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                key={quote.author}
+                className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase"
+              >
+                — {quote.author}
+              </motion.p>
+            </>
+          ) : (
+            <div className="animate-pulse flex flex-col items-center gap-2">
+              <div className="h-4 w-48 bg-gray-100 rounded-full"></div>
+              <div className="h-2 w-24 bg-gray-50 rounded-full"></div>
+            </div>
+          )}
         </div>
       </Card>
 
@@ -259,8 +315,8 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
         <div className="relative z-10 space-y-4">
           <h3 className="text-2xl font-serif font-bold leading-tight">Como você se sente agora?</h3>
           <p className="text-white/70 text-sm leading-relaxed">Um pequeno registro pode trazer uma grande clareza para o seu dia.</p>
-          <Button 
-            variant="secondary" 
+          <Button
+            variant="secondary"
             className="w-full flex items-center justify-center gap-2 py-4"
             onClick={() => onNavigate('register')}
           >
@@ -287,7 +343,7 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
               <span>{Math.min(100, Math.round(((todayEntry?.hydration_ml || 0) / 1000 / (profile?.hydrationGoal || 2.4)) * 100))}%</span>
             </div>
             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <motion.div 
+              <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(100, ((todayEntry?.hydration_ml || 0) / 1000 / (profile?.hydrationGoal || 2.4)) * 100)}%` }}
                 className="h-full bg-blue-500 rounded-full"
@@ -295,13 +351,13 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <button 
+            <button
               onClick={() => onAddHydration(250)}
               className="py-3 bg-gray-50 rounded-2xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-all"
             >
               +250ml
             </button>
-            <button 
+            <button
               onClick={() => onAddHydration(500)}
               className="py-3 bg-gray-50 rounded-2xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-all"
             >
@@ -361,7 +417,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
   const [gratitudes, setGratitudes] = useState(['', '', '']);
   const [notes, setNotes] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['Família']);
-  
+
   const moods: Mood[] = ['triste', 'reflexivo', 'calmo', 'feliz', 'radiante'];
   const categories = ['Família', 'Trabalho', 'Saúde', 'Natureza'];
 
@@ -393,7 +449,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
         <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Como você se sente?</h3>
         <div className="bg-[#F5F5F0] rounded-[32px] p-6 flex justify-between items-center">
           {moods.map((m) => (
-            <button 
+            <button
               key={m}
               onClick={() => setMood(m)}
               className={cn(
@@ -414,7 +470,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
         </div>
         <div className="space-y-3">
           {gratitudes.map((g, i) => (
-            <input 
+            <input
               key={i}
               type="text"
               placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por último..."}
@@ -445,8 +501,8 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
               }}
               className={cn(
                 "px-4 py-2 rounded-full text-xs font-bold transition-all border",
-                selectedCategories.includes(cat) 
-                  ? "bg-[#4B5E40] text-white border-[#4B5E40]" 
+                selectedCategories.includes(cat)
+                  ? "bg-[#4B5E40] text-white border-[#4B5E40]"
                   : "bg-[#F5F5F0] text-gray-500 border-transparent"
               )}
             >
@@ -461,7 +517,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
 
       <section className="space-y-4">
         <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Notas livres</h3>
-        <textarea 
+        <textarea
           placeholder="O que mais está em sua mente hoje?"
           className="w-full h-40 px-6 py-6 bg-[#F5F5F0] rounded-[32px] border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none resize-none text-gray-600"
           value={notes}
@@ -479,8 +535,8 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
   const [search, setSearch] = useState('');
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  const filteredEntries = entries.filter(e => 
-    e.notes.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredEntries = entries.filter(e =>
+    e.notes.toLowerCase().includes(search.toLowerCase()) ||
     e.gratitudes.some(g => g.toLowerCase().includes(search.toLowerCase()))
   );
 
@@ -501,13 +557,13 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
       </header>
 
       <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
-        <button 
+        <button
           onClick={() => setView('lista')}
           className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'lista' ? "bg-[#4B5E40] text-white shadow-sm" : "text-gray-400")}
         >
           Lista
         </button>
-        <button 
+        <button
           onClick={() => setView('calendario')}
           className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'calendario' ? "bg-[#4B5E40] text-white shadow-sm" : "text-gray-400")}
         >
@@ -519,9 +575,9 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
         <div className="space-y-6">
           <div className="relative">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-            <input 
-              type="text" 
-              placeholder="Buscar nas memórias..." 
+            <input
+              type="text"
+              placeholder="Buscar nas memórias..."
               className="w-full pl-12 pr-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 outline-none"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -685,9 +741,9 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
   );
 };
 
-const ProfileScreen = ({ user, profile, onLogout, onNavigate }: { 
-  user: FirebaseUser, 
-  profile: UserProfile | null, 
+const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
+  user: FirebaseUser,
+  profile: UserProfile | null,
   onLogout: () => void,
   onNavigate: (screen: string) => void
 }) => {
@@ -727,7 +783,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
         <h4 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Configurações Gerais</h4>
         <Card className="p-2 space-y-1">
           {menuItems.map((item) => (
-            <button 
+            <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
               className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-2xl transition-all group"
@@ -764,7 +820,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
         </Card>
       </div>
 
-      <button 
+      <button
         onClick={onLogout}
         className="w-full flex items-center justify-center gap-2 py-4 text-red-400 font-bold hover:bg-red-50 rounded-2xl transition-all"
       >
@@ -773,7 +829,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 2.4.0 • Feito com intenção</p>
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.6 • Feito com intenção</p>
       </div>
     </div>
   );
@@ -814,10 +870,10 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
             <span className="text-6xl font-serif font-bold text-[#1A1A1A]">{hydration.toFixed(1)}<span className="text-2xl ml-1">L</span></span>
             <div className="flex items-center gap-4">
               <button onClick={() => setHydration(Math.max(0, hydration - 0.1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">-</button>
-              <input 
-                type="range" 
-                min="0" max="5" step="0.1" 
-                value={hydration} 
+              <input
+                type="range"
+                min="0" max="5" step="0.1"
+                value={hydration}
                 onChange={(e) => setHydration(parseFloat(e.target.value))}
                 className="flex-1 h-1.5 bg-gray-100 rounded-full appearance-none accent-[#4B5E40]"
               />
@@ -840,10 +896,10 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
             <span className="text-6xl font-serif font-bold text-[#1A1A1A]">{sleep}<span className="text-2xl ml-1">h</span></span>
             <div className="flex items-center gap-4">
               <button onClick={() => setSleep(Math.max(0, sleep - 1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">-</button>
-              <input 
-                type="range" 
-                min="0" max="12" step="1" 
-                value={sleep} 
+              <input
+                type="range"
+                min="0" max="12" step="1"
+                value={sleep}
                 onChange={(e) => setSleep(parseInt(e.target.value))}
                 className="flex-1 h-1.5 bg-gray-100 rounded-full appearance-none accent-[#4B5E40]"
               />
@@ -895,8 +951,8 @@ const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="colorMood" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#4B5E40" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#4B5E40" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="#4B5E40" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#4B5E40" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
@@ -967,18 +1023,18 @@ export default function App() {
   const calculateStreak = useCallback((journalEntries: JournalEntry[]) => {
     if (journalEntries.length === 0) return 0;
     const uniqueDays = Array.from(new Set(journalEntries.map(e => e.date.split('T')[0]))).sort().reverse();
-    
+
     let streak = 0;
     let currentDate = new Date();
     const todayStr = currentDate.toISOString().split('T')[0];
-    
+
     if (uniqueDays[0] !== todayStr) {
       const yesterday = subDays(new Date(), 1);
       const yesterdayStr = yesterday.toISOString().split('T')[0];
       if (uniqueDays[0] !== yesterdayStr) return 0;
       currentDate = yesterday;
     }
-    
+
     for (const dayStr of uniqueDays) {
       const expectedDateStr = currentDate.toISOString().split('T')[0];
       if (dayStr === expectedDateStr) {
@@ -998,7 +1054,7 @@ export default function App() {
         const profileRef = doc(db, 'users', u.uid);
         const profileSnap = await getDoc(profileRef);
         let currentProfile: UserProfile | null = null;
-        
+
         if (profileSnap.exists()) {
           currentProfile = profileSnap.data() as UserProfile;
           setProfile(currentProfile);
@@ -1075,11 +1131,11 @@ export default function App() {
         uid: user.uid,
         createdAt: now
       });
-      
+
       const today = new Date();
       const lastEntry = entries[0];
       const hasEntryToday = lastEntry && isSameDay(new Date(lastEntry.date), today);
-      
+
       const profileRef = doc(db, 'users', user.uid);
       const updates: any = {
         totalGratitudes: (profile?.totalGratitudes || 0) + 1,
@@ -1133,7 +1189,7 @@ export default function App() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FDFDFB] flex items-center justify-center">
-        <motion.div 
+        <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
           className="w-12 h-12 border-4 border-[#4B5E40]/20 border-t-[#4B5E40] rounded-full"
@@ -1143,7 +1199,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthScreen onLogin={() => {}} />;
+    return <AuthScreen onLogin={() => { }} />;
   }
 
   return (
@@ -1157,10 +1213,10 @@ export default function App() {
           transition={{ duration: 0.2 }}
         >
           {activeTab === 'home' && (
-            <HomeScreen 
-              user={user} 
-              profile={profile} 
-              entries={entries} 
+            <HomeScreen
+              user={user}
+              profile={profile}
+              entries={entries}
               onAddHydration={handleAddHydration}
               onAddSleep={handleAddSleep}
               onNavigate={setActiveTab}
@@ -1169,18 +1225,18 @@ export default function App() {
           {activeTab === 'history' && <HistoryScreen entries={entries} />}
           {activeTab === 'register' && <RegisterScreen onSave={handleSaveEntry} />}
           {activeTab === 'profile' && (
-            <ProfileScreen 
-              user={user} 
-              profile={profile} 
-              onLogout={() => signOut(auth)} 
+            <ProfileScreen
+              user={user}
+              profile={profile}
+              onLogout={() => signOut(auth)}
               onNavigate={setActiveTab}
             />
           )}
           {activeTab === 'goals' && (
-            <GoalsScreen 
-              profile={profile} 
-              onUpdateGoals={handleUpdateGoals} 
-              onBack={() => setActiveTab('profile')} 
+            <GoalsScreen
+              profile={profile}
+              onUpdateGoals={handleUpdateGoals}
+              onBack={() => setActiveTab('profile')}
             />
           )}
           {activeTab === 'stats' && <StatisticsScreen entries={entries} />}

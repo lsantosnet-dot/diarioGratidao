@@ -67,5 +67,11 @@ service cloud.firestore {
         allow delete: if isOwner(userId);
       }
     }
+
+    // Public Quotes Collection
+    match /quotes/{quoteId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admin/manual population via console
+    }
   }
 }
