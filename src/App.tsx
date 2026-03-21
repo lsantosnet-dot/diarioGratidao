@@ -288,7 +288,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
       </header>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card 
+        <Card
           onClick={() => onNavigate('history')}
           className="bg-[#F2F4ED] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
         >
@@ -298,7 +298,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
           <span className="text-2xl font-serif font-bold text-[#4B5E40]">{profile?.streak || 0} dias</span>
           <span className="text-[10px] font-bold text-[#4B5E40]/60 tracking-wider uppercase">Seguidos</span>
         </Card>
-        <Card 
+        <Card
           onClick={() => onNavigate('stats')}
           className="bg-[#F7F2F9] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
         >
@@ -364,8 +364,8 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
         {entries.length > 0 ? (
           <div className="space-y-4">
             {entries.slice(0, 3).map((entry) => (
-              <Card 
-                key={entry.id} 
+              <Card
+                key={entry.id}
                 className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
                 onClick={() => setSelectedEntry(entry)}
               >
@@ -429,10 +429,14 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
 
             {selectedEntry.notes && (
               <div className="space-y-4">
-                <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Notas & Reflexões</h5>
-                <Card className="bg-[#FAF9F6] border-none">
-                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap">{selectedEntry.notes}</p>
-                </Card>
+                <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase flex items-center gap-2">
+                  <Edit2 size={12} /> Nota Livre
+                </h5>
+                <div className="bg-[#FAF9F6] p-6 rounded-[32px] border border-black/5 shadow-sm">
+                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap italic">
+                    "{selectedEntry.notes}"
+                  </p>
+                </div>
               </div>
             )}
 
@@ -620,6 +624,7 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
   const [view, setView] = useState<'lista' | 'calendario'>('lista');
   const [search, setSearch] = useState('');
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
 
   const filteredEntries = entries.filter(e =>
     e.notes.toLowerCase().includes(search.toLowerCase()) ||
@@ -682,7 +687,10 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
             {filteredEntries.map((entry, i) => (
               <div key={entry.id} className="relative pl-10">
                 <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-white border-4 border-[#4B5E40] z-10 shadow-sm" />
-                <Card className="space-y-4">
+                <Card 
+                  className="space-y-4 cursor-pointer active:scale-[0.98] transition-all hover:bg-gray-50"
+                  onClick={() => setSelectedEntry(entry)}
+                >
                   <div className="flex justify-between items-start">
                     <div>
                       <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">{format(new Date(entry.date), "d 'de' MMMM", { locale: ptBR })}</h4>
@@ -693,10 +701,10 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
                       <span className="text-[10px] font-bold text-[#4B5E40] uppercase tracking-wider">{entry.mood}</span>
                     </div>
                   </div>
-                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed">
+                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
                     "{entry.gratitudes[0] || entry.notes.substring(0, 100)}"
                   </p>
-                  <p className="text-sm text-gray-500 leading-relaxed">
+                  <p className="text-sm text-gray-500 leading-relaxed line-clamp-1">
                     {entry.notes.substring(0, 120)}...
                   </p>
                   <div className="flex gap-4 pt-2">
@@ -744,7 +752,11 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
               const isToday = isSameDay(day, new Date());
 
               return (
-                <div key={i} className="aspect-square flex flex-col items-center justify-center relative">
+                <div 
+                  key={i} 
+                  className="aspect-square flex flex-col items-center justify-center relative cursor-pointer"
+                  onClick={() => entry && setSelectedEntry(entry)}
+                >
                   <span className={cn(
                     "text-sm font-medium w-8 h-8 flex items-center justify-center rounded-full transition-all",
                     !isCurrentMonth ? "text-gray-200" : "text-gray-600",
@@ -771,8 +783,12 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
 
           <section className="space-y-4">
             <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">Registros do dia</h4>
-            {entries.filter(e => isSameDay(new Date(e.date), new Date())).map(entry => (
-              <Card key={entry.id} className="space-y-4">
+            {entries.filter(e => isSameDay(new Date(e.date), currentMonth)).map(entry => (
+              <Card 
+                key={entry.id} 
+                className="space-y-4 cursor-pointer active:scale-[0.98] transition-all hover:bg-gray-50"
+                onClick={() => setSelectedEntry(entry)}
+              >
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
@@ -784,11 +800,11 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 bg-gray-100 rounded-lg text-[10px] font-bold text-gray-400">10:30 AM</span>
+                    <span className="px-3 py-1 bg-gray-100 rounded-lg text-[10px] font-bold text-gray-400">{format(new Date(entry.date), "HH:mm")}</span>
                     <button className="text-red-300"><Trash2 size={16} /></button>
                   </div>
                 </div>
-                <p className="text-sm text-gray-500 italic leading-relaxed">
+                <p className="text-sm text-gray-500 italic leading-relaxed line-clamp-2">
                   "{entry.notes}"
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -814,7 +830,7 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
                     </div>
                     <div>
                       <p className="text-[8px] font-bold text-gray-400 tracking-widest uppercase">Sono</p>
-                      <p className="text-xs font-bold text-gray-700">{entry.sleep_hours}h 45m</p>
+                      <p className="text-xs font-bold text-gray-700">{entry.sleep_hours}h</p>
                     </div>
                   </div>
                 </div>
@@ -823,6 +839,82 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
           </section>
         </div>
       )}
+
+      <BottomSheet
+        isOpen={!!selectedEntry}
+        onClose={() => setSelectedEntry(null)}
+        title="Detalhes da Reflexão"
+      >
+        {selectedEntry && (
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
+                  <MoodIcon mood={selectedEntry.mood} size={28} active />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Humor</p>
+                  <h4 className="text-xl font-serif font-bold text-[#1A1A1A] capitalize">{selectedEntry.mood}</h4>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">{format(new Date(selectedEntry.date), "EEEE", { locale: ptBR })}</p>
+                <p className="text-sm font-serif font-bold text-[#1A1A1A]">{format(new Date(selectedEntry.date), "d 'de' MMMM, HH:mm", { locale: ptBR })}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Gratidões do Dia</h5>
+              <div className="space-y-3">
+                {selectedEntry.gratitudes.map((g, i) => (
+                  <div key={i} className="flex gap-4 items-start bg-[#F5F5F0] p-4 rounded-2xl">
+                    <span className="w-6 h-6 rounded-full bg-[#4B5E40] text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                    <p className="font-serif italic text-[#1A1A1A] leading-relaxed">{g}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {selectedEntry.notes && (
+              <div className="space-y-4">
+                <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase flex items-center gap-2">
+                  <Edit2 size={12} /> Nota Livre
+                </h5>
+                <div className="bg-[#FAF9F6] p-6 rounded-[32px] border border-black/5 shadow-sm">
+                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap italic">
+                    "{selectedEntry.notes}"
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-blue-50/50 p-4 rounded-2xl space-y-2 border border-blue-100/50">
+                <div className="flex items-center gap-2 text-blue-500">
+                  <Droplets size={16} />
+                  <span className="text-[10px] font-bold tracking-widest uppercase">Hidratação</span>
+                </div>
+                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.hydration_ml / 1000}L</p>
+              </div>
+              <div className="bg-purple-50/50 p-4 rounded-2xl space-y-2 border border-purple-100/50">
+                <div className="flex items-center gap-2 text-purple-500">
+                  <Moon size={16} />
+                  <span className="text-[10px] font-bold tracking-widest uppercase">Sono</span>
+                </div>
+                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.sleep_hours}h</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-4">
+              {selectedEntry.categories.map(cat => (
+                <span key={cat} className="px-4 py-2 bg-[#F5F5F0] rounded-full text-xs font-bold text-gray-600 border border-black/5">
+                  #{cat}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 };
@@ -915,7 +1007,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.9 • Feito com intenção</p>
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.10 • Feito com intenção</p>
       </div>
     </div>
   );
