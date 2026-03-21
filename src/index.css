@@ -6,11 +6,87 @@
   --font-serif: "Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
+/* ===== Theme Variables ===== */
+:root {
+  --bg-primary: #FDFDFB;
+  --bg-secondary: #F5F5F0;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #FAF9F6;
+  --bg-accent: #F2F4ED;
+  --bg-accent-purple: #F7F2F9;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+  --text-faint: #D1D5DB;
+  --brand-green: #4B5E40;
+  --brand-green-hover: #3D4D34;
+  --brand-green-light: #DDE2D1;
+  --brand-green-bg: rgba(75,94,64,0.1);
+  --brand-purple: #7C5A94;
+  --brand-purple-bg: rgba(124,90,148,0.1);
+  --border-color: rgba(0,0,0,0.05);
+  --navbar-bg: rgba(255,255,255,0.8);
+  --input-bg: #F5F5F0;
+  --shadow-color: rgba(0,0,0,0.05);
+  --overlay-bg: rgba(0,0,0,0.4);
+  --btn-secondary-bg: #F5F5F0;
+  --btn-secondary-text: #4B5E40;
+  --btn-secondary-hover: #EBEBE0;
+  --tag-bg: #F5F5F0;
+  --tag-text: #6B7280;
+  --modal-bg: #FFFFFF;
+  --toggle-bg: #E5E7EB;
+  --img-border: #FFFFFF;
+  --chart-grid: #f0f0f0;
+  --skeleton-bg: #F3F4F6;
+  --skeleton-bg-alt: #F9FAFB;
+  --progress-track: #F3F4F6;
+}
+
+.dark {
+  --bg-primary: #0F1117;
+  --bg-secondary: #1A1D27;
+  --bg-card: #1E2130;
+  --bg-card-alt: #252838;
+  --bg-accent: #1A2418;
+  --bg-accent-purple: #231A2E;
+  --text-primary: #EAEAEA;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+  --text-faint: #4B5563;
+  --brand-green: #6B8A5E;
+  --brand-green-hover: #5A7A4E;
+  --brand-green-light: #2A3A22;
+  --brand-green-bg: rgba(107,138,94,0.15);
+  --brand-purple: #A07AB8;
+  --brand-purple-bg: rgba(160,122,184,0.15);
+  --border-color: rgba(255,255,255,0.08);
+  --navbar-bg: rgba(15,17,23,0.85);
+  --input-bg: #1A1D27;
+  --shadow-color: rgba(0,0,0,0.3);
+  --overlay-bg: rgba(0,0,0,0.6);
+  --btn-secondary-bg: #1A1D27;
+  --btn-secondary-text: #6B8A5E;
+  --btn-secondary-hover: #252838;
+  --tag-bg: #252838;
+  --tag-text: #9CA3AF;
+  --modal-bg: #1E2130;
+  --toggle-bg: #374151;
+  --img-border: #1E2130;
+  --chart-grid: #252838;
+  --skeleton-bg: #1A1D27;
+  --skeleton-bg-alt: #252838;
+  --progress-track: #252838;
+}
+
 @layer base {
   body {
-    @apply bg-[#FDFDFB] text-[#1A1A1A] antialiased;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    @apply antialiased;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
 

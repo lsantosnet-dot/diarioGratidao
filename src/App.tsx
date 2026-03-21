@@ -91,10 +91,10 @@ const Button = ({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'outline' | 'ghost' }) => {
   const variants = {
-    primary: 'bg-[#4B5E40] text-white hover:bg-[#3D4D34]',
-    secondary: 'bg-[#F5F5F0] text-[#4B5E40] hover:bg-[#EBEBE0]',
-    outline: 'border border-[#4B5E40] text-[#4B5E40] hover:bg-[#F5F5F0]',
-    ghost: 'text-[#4B5E40] hover:bg-[#F5F5F0]'
+    primary: 'bg-[var(--brand-green)] text-white hover:bg-[var(--brand-green-hover)]',
+    secondary: 'bg-[var(--btn-secondary-bg)] text-[var(--btn-secondary-text)] hover:bg-[var(--btn-secondary-hover)]',
+    outline: 'border border-[var(--brand-green)] text-[var(--brand-green)] hover:bg-[var(--bg-secondary)]',
+    ghost: 'text-[var(--brand-green)] hover:bg-[var(--bg-secondary)]'
   };
   return (
     <button
@@ -107,18 +107,18 @@ const Button = ({
 };
 
 const Card = ({ children, className, ...props }: { children: React.ReactNode, className?: string, [key: string]: any }) => (
-  <div className={cn('bg-white rounded-3xl p-6 shadow-sm border border-black/5', className)} {...props}>
+  <div className={cn('bg-[var(--bg-card)] rounded-3xl p-6 shadow-sm border border-[var(--border-color)]', className)} {...props}>
     {children}
   </div>
 );
 
 const MoodIcon = ({ mood, size = 24, active = false }: { mood: Mood, size?: number, active?: boolean }) => {
   const icons = {
-    triste: <Frown size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
-    reflexivo: <Cloud size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
-    calmo: <Meh size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
-    feliz: <Smile size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />,
-    radiante: <Sun size={size} className={active ? 'text-[#4B5E40]' : 'text-gray-400'} />
+    triste: <Frown size={size} className={active ? 'text-[var(--brand-green)]' : 'text-[var(--text-muted)]'} />,
+    reflexivo: <Cloud size={size} className={active ? 'text-[var(--brand-green)]' : 'text-[var(--text-muted)]'} />,
+    calmo: <Meh size={size} className={active ? 'text-[var(--brand-green)]' : 'text-[var(--text-muted)]'} />,
+    feliz: <Smile size={size} className={active ? 'text-[var(--brand-green)]' : 'text-[var(--text-muted)]'} />,
+    radiante: <Sun size={size} className={active ? 'text-[var(--brand-green)]' : 'text-[var(--text-muted)]'} />
   };
   return icons[mood];
 };
@@ -131,14 +131,14 @@ const Navbar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: 
   ];
 
   return (
-    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[80%] max-w-[320px] bg-white/80 backdrop-blur-xl border border-black/5 rounded-[40px] px-6 py-3 shadow-2xl z-50 flex justify-around items-center">
+    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[80%] max-w-[320px] bg-[var(--navbar-bg)] backdrop-blur-xl border border-[var(--border-color)] rounded-[40px] px-6 py-3 shadow-2xl z-50 flex justify-around items-center">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => setActiveTab(tab.id)}
           className={cn(
             "flex flex-col items-center gap-1 transition-all px-2",
-            activeTab === tab.id ? "text-[#4B5E40]" : "text-gray-400"
+            activeTab === tab.id ? "text-[var(--brand-green)]" : "text-[var(--text-muted)]"
           )}
         >
           <tab.icon size={24} strokeWidth={activeTab === tab.id ? 2.5 : 2} />
@@ -158,17 +158,17 @@ const BottomSheet = ({ isOpen, onClose, title, children }: { isOpen: boolean, on
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60]"
+            className="fixed inset-0 bg-[var(--overlay-bg)] backdrop-blur-sm z-[60]"
           />
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-[40px] z-[70] p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="fixed bottom-0 left-0 right-0 bg-[var(--bg-card)] rounded-t-[40px] z-[70] p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
-            <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-8" />
-            {title && <h3 className="text-2xl font-serif font-bold text-[#1A1A1A] mb-6">{title}</h3>}
+            <div className="w-12 h-1.5 bg-[var(--text-faint)] rounded-full mx-auto mb-8" />
+            {title && <h3 className="text-2xl font-serif font-bold text-[var(--text-primary)] mb-6">{title}</h3>}
             {children}
           </motion.div>
         </>
@@ -190,31 +190,31 @@ const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFDFB] flex flex-col items-center justify-center p-8 text-center">
+    <div className="min-h-screen bg-[var(--bg-primary)] flex flex-col items-center justify-center p-8 text-center">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="mb-12"
       >
-        <div className="w-20 h-20 bg-[#F5F5F0] rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-          <div className="w-12 h-12 bg-[#4B5E40] rounded-full flex items-center justify-center text-white">
+        <div className="w-20 h-20 bg-[var(--bg-secondary)] rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
+          <div className="w-12 h-12 bg-[var(--brand-green)] rounded-full flex items-center justify-center text-white">
             <Heart size={24} fill="currentColor" />
           </div>
         </div>
-        <h1 className="text-5xl font-serif font-bold text-[#1A1A1A] mb-2 tracking-tight">Gratidão</h1>
-        <p className="text-[#4B5E40] font-serif italic opacity-70">Cultive sua paz</p>
+        <h1 className="text-5xl font-serif font-bold text-[var(--text-primary)] mb-2 tracking-tight">Gratidão</h1>
+        <p className="text-[var(--brand-green)] font-serif italic opacity-70">Cultive sua paz</p>
       </motion.div>
 
       <div className="w-full max-w-sm pt-8">
         <button
           onClick={handleGoogleLogin}
-          className="w-full flex items-center justify-center gap-4 py-5 bg-white rounded-3xl border border-black/5 shadow-xl shadow-black/5 hover:bg-gray-50 transition-all active:scale-95"
+          className="w-full flex items-center justify-center gap-4 py-5 bg-[var(--bg-card)] rounded-3xl border border-[var(--border-color)] shadow-xl shadow-[var(--shadow-color)] hover:bg-[var(--bg-secondary)] transition-all active:scale-95"
         >
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-6 h-6" alt="Google" />
-          <span className="text-base font-bold text-[#1A1A1A]">Continuar com Google</span>
+          <span className="text-base font-bold text-[var(--text-primary)]">Continuar com Google</span>
         </button>
 
-        <p className="text-[10px] font-bold text-gray-300 tracking-[0.2em] uppercase mt-12">
+        <p className="text-[10px] font-bold text-[var(--text-faint)] tracking-[0.2em] uppercase mt-12">
           Acesso seguro via Google Authentication
         </p>
       </div>
@@ -270,15 +270,15 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex justify-between items-center">
         <div>
-          <h2 className="text-3xl font-serif font-bold text-[#1A1A1A]">Olá, {profile?.displayName?.split(' ')[0] || 'Visitante'}</h2>
-          <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase mt-1">
+          <h2 className="text-3xl font-serif font-bold text-[var(--text-primary)]">Olá, {profile?.displayName?.split(' ')[0] || 'Visitante'}</h2>
+          <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase mt-1">
             {format(new Date(), "EEEE, d 'DE' MMMM", { locale: ptBR })}
           </p>
         </div>
         <div className="flex gap-3">
           <button
             onClick={() => onNavigate('profile')}
-            className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm border-2 border-white active:scale-95 transition-all"
+            className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm border-2 border-[var(--img-border)] active:scale-95 transition-all"
           >
             <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
           </button>
@@ -288,28 +288,28 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
       <div className="grid grid-cols-2 gap-4">
         <Card
           onClick={() => onNavigate('history')}
-          className="bg-[#F2F4ED] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
+          className="bg-[var(--bg-accent)] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
         >
-          <div className="w-10 h-10 bg-[#4B5E40]/10 rounded-full flex items-center justify-center text-[#4B5E40] mb-2">
+          <div className="w-10 h-10 bg-[var(--brand-green-bg)] rounded-full flex items-center justify-center text-[var(--brand-green)] mb-2">
             <Activity size={20} />
           </div>
-          <span className="text-2xl font-serif font-bold text-[#4B5E40]">{profile?.streak || 0} dias</span>
-          <span className="text-[10px] font-bold text-[#4B5E40]/60 tracking-wider uppercase">Seguidos</span>
+          <span className="text-2xl font-serif font-bold text-[var(--brand-green)]">{profile?.streak || 0} dias</span>
+          <span className="text-[10px] font-bold text-[var(--brand-green)]/60 tracking-wider uppercase">Seguidos</span>
         </Card>
         <Card
           onClick={() => onNavigate('stats')}
-          className="bg-[#F7F2F9] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
+          className="bg-[var(--bg-accent-purple)] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
         >
-          <div className="w-10 h-10 bg-[#7C5A94]/10 rounded-full flex items-center justify-center text-[#7C5A94] mb-2">
+          <div className="w-10 h-10 bg-[var(--brand-purple-bg)] rounded-full flex items-center justify-center text-[var(--brand-purple)] mb-2">
             <CalendarIcon size={20} />
           </div>
-          <span className="text-2xl font-serif font-bold text-[#7C5A94]">{profile?.totalGratitudes || 0}</span>
-          <span className="text-[10px] font-bold text-[#7C5A94]/60 tracking-wider uppercase">Gratidões em {format(new Date(), 'MMMM', { locale: ptBR })}</span>
+          <span className="text-2xl font-serif font-bold text-[var(--brand-purple)]">{profile?.totalGratitudes || 0}</span>
+          <span className="text-[10px] font-bold text-[var(--brand-purple)]/60 tracking-wider uppercase">Gratidões em {format(new Date(), 'MMMM', { locale: ptBR })}</span>
         </Card>
       </div>
 
-      <Card className="bg-white border-none shadow-xl shadow-black/5 relative overflow-hidden min-h-[160px] flex items-center justify-center">
-        <div className="absolute -top-4 -left-4 text-[#F5F5F0] opacity-50">
+      <Card className="bg-[var(--bg-card)] border-none shadow-xl shadow-[var(--shadow-color)] relative overflow-hidden min-h-[160px] flex items-center justify-center">
+        <div className="absolute -top-4 -left-4 text-[var(--bg-secondary)] opacity-50">
           <Quote size={80} />
         </div>
         <div className="relative z-10 text-center py-4 px-2">
@@ -319,7 +319,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 key={quote.text}
-                className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed mb-4"
+                className="text-lg font-serif italic text-[var(--text-primary)] leading-relaxed mb-4"
               >
                 "{quote.text}"
               </motion.p>
@@ -327,21 +327,21 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 key={quote.author}
-                className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase"
+                className="text-[10px] font-bold text-[var(--text-muted)] tracking-[0.3em] uppercase"
               >
                 Autor: {quote.author}
               </motion.p>
             </>
           ) : (
             <div className="animate-pulse flex flex-col items-center gap-2">
-              <div className="h-4 w-48 bg-gray-100 rounded-full"></div>
-              <div className="h-2 w-24 bg-gray-50 rounded-full"></div>
+              <div className="h-4 w-48 bg-[var(--skeleton-bg)] rounded-full"></div>
+              <div className="h-2 w-24 bg-[var(--skeleton-bg-alt)] rounded-full"></div>
             </div>
           )}
         </div>
       </Card>
 
-      <Card className="bg-[#4B5E40] text-white border-none relative overflow-hidden p-8">
+      <Card className="bg-[var(--brand-green)] text-white border-none relative overflow-hidden p-8">
         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl"></div>
         <div className="relative z-10 space-y-4">
           <h3 className="text-2xl font-serif font-bold leading-tight">Como você se sente agora?</h3>
@@ -358,25 +358,25 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
       </Card>
 
       <section className="space-y-4">
-        <h3 className="text-2xl font-serif font-bold text-[#1A1A1A]">Últimas Reflexões</h3>
+        <h3 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Últimas Reflexões</h3>
         {entries.length > 0 ? (
           <div className="space-y-4">
             {entries.slice(0, 3).map((entry) => (
               <Card
                 key={entry.id}
-                className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
+                className="bg-[var(--bg-card-alt)] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[var(--bg-secondary)]"
                 onClick={() => setSelectedEntry(entry)}
               >
                 <div className="space-y-4">
-                  <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                  <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
                     {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
                   </span>
-                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
+                  <p className="text-lg font-serif italic text-[var(--text-primary)] leading-relaxed line-clamp-2">
                     "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {entry.categories.map(cat => (
-                      <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                      <span key={cat} className="px-3 py-1 bg-[var(--bg-card)] rounded-full text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase border border-[var(--border-color)]">
                         #{cat.toLowerCase()}
                       </span>
                     ))}
@@ -386,7 +386,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-400 py-8 italic">Nenhuma reflexão ainda. Comece hoje!</p>
+          <p className="text-center text-[var(--text-muted)] py-8 italic">Nenhuma reflexão ainda. Comece hoje!</p>
         )}
       </section>
 
@@ -399,27 +399,27 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
           <div className="space-y-8">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-[var(--bg-accent)] rounded-2xl flex items-center justify-center">
                   <MoodIcon mood={selectedEntry.mood} size={28} active />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Humor</p>
-                  <h4 className="text-xl font-serif font-bold text-[#1A1A1A] capitalize">{selectedEntry.mood}</h4>
+                  <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">Humor</p>
+                  <h4 className="text-xl font-serif font-bold text-[var(--text-primary)] capitalize">{selectedEntry.mood}</h4>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">{format(new Date(selectedEntry.date), "EEEE", { locale: ptBR })}</p>
-                <p className="text-sm font-serif font-bold text-[#1A1A1A]">{format(new Date(selectedEntry.date), "d 'de' MMMM, HH:mm", { locale: ptBR })}</p>
+                <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">{format(new Date(selectedEntry.date), "EEEE", { locale: ptBR })}</p>
+                <p className="text-sm font-serif font-bold text-[var(--text-primary)]">{format(new Date(selectedEntry.date), "d 'de' MMMM, HH:mm", { locale: ptBR })}</p>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Gratidões do Dia</h5>
+              <h5 className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">Gratidões do Dia</h5>
               <div className="space-y-3">
                 {selectedEntry.gratitudes.map((g, i) => (
-                  <div key={i} className="flex gap-4 items-start bg-[#F5F5F0] p-4 rounded-2xl">
-                    <span className="w-6 h-6 rounded-full bg-[#4B5E40] text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
-                    <p className="font-serif italic text-[#1A1A1A] leading-relaxed">{g}</p>
+                  <div key={i} className="flex gap-4 items-start bg-[var(--bg-secondary)] p-4 rounded-2xl">
+                    <span className="w-6 h-6 rounded-full bg-[var(--brand-green)] text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                    <p className="font-serif italic text-[var(--text-primary)] leading-relaxed">{g}</p>
                   </div>
                 ))}
               </div>
@@ -427,11 +427,11 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
 
             {selectedEntry.notes && (
               <div className="space-y-4">
-                <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase flex items-center gap-2">
+                <h5 className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase flex items-center gap-2">
                   <Edit2 size={12} /> Nota Livre
                 </h5>
-                <div className="bg-[#FAF9F6] p-6 rounded-[32px] border border-black/5 shadow-sm">
-                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap italic">
+                <div className="bg-[var(--bg-card-alt)] p-6 rounded-[32px] border border-[var(--border-color)] shadow-sm">
+                  <p className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap italic">
                     "{selectedEntry.notes}"
                   </p>
                 </div>
@@ -441,7 +441,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
 
             <div className="flex flex-wrap gap-2 pt-4">
               {selectedEntry.categories.map(cat => (
-                <span key={cat} className="px-4 py-2 bg-[#F5F5F0] rounded-full text-xs font-bold text-gray-600 border border-black/5">
+                <span key={cat} className="px-4 py-2 bg-[var(--bg-secondary)] rounded-full text-xs font-bold text-[var(--text-secondary)] border border-[var(--border-color)]">
                   #{cat}
                 </span>
               ))}
@@ -472,16 +472,16 @@ const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex items-center justify-center">
-        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Categorias</h2>
+        <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Minhas Categorias</h2>
       </header>
 
       <section className="space-y-4">
-        <h3 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Nova Categoria</h3>
+        <h3 className="text-[10px] font-bold text-[var(--text-muted)] tracking-[0.3em] uppercase">Nova Categoria</h3>
         <div className="flex gap-2">
           <input
             type="text"
             placeholder="Ex: Viagens, Livros..."
-            className="flex-1 px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none italic text-gray-600"
+            className="flex-1 px-6 py-4 bg-[var(--input-bg)] rounded-2xl border-none focus:ring-2 focus:ring-[var(--brand-green)]/20 transition-all outline-none italic text-[var(--text-secondary)]"
             value={newCategoryName}
             onChange={(e) => setNewCategoryName(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleAdd()}
@@ -489,7 +489,7 @@ const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
           <button
             onClick={handleAdd}
             disabled={!newCategoryName.trim()}
-            className="p-4 bg-[#4B5E40] text-white rounded-2xl shadow-sm active:scale-95 transition-all disabled:opacity-50"
+            className="p-4 bg-[var(--brand-green)] text-white rounded-2xl shadow-sm active:scale-95 transition-all disabled:opacity-50"
           >
             <Plus size={24} />
           </button>
@@ -497,16 +497,16 @@ const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Categorias Existentes</h3>
+        <h3 className="text-[10px] font-bold text-[var(--text-muted)] tracking-[0.3em] uppercase">Categorias Existentes</h3>
         {categories.length > 0 ? (
           <div className="grid grid-cols-1 gap-3">
             {categories.map((cat) => (
-              <Card key={cat.id || cat.name} className="flex items-center justify-between p-4 bg-white">
+              <Card key={cat.id || cat.name} className="flex items-center justify-between p-4 bg-[var(--bg-card)]">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 bg-[#F5F5F0] rounded-xl flex items-center justify-center text-[#4B5E40]">
+                  <div className="w-10 h-10 bg-[var(--bg-secondary)] rounded-xl flex items-center justify-center text-[var(--brand-green)]">
                     <Heart size={20} />
                   </div>
-                  <span className="font-serif font-bold text-gray-700">{cat.name}</span>
+                  <span className="font-serif font-bold text-[var(--text-secondary)]">{cat.name}</span>
                 </div>
                 <button
                   onClick={() => setIsConfirmingDelete(cat)}
@@ -518,25 +518,25 @@ const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-400 py-8 italic">Nenhuma categoria criada.</p>
+          <p className="text-center text-[var(--text-muted)] py-8 italic">Nenhuma categoria criada.</p>
         )}
       </section>
 
       <AnimatePresence>
         {isConfirmingDelete && (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+          <div className="fixed inset-0 bg-[var(--overlay-bg)] backdrop-blur-sm z-[100] flex items-center justify-center p-6">
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-[40px] p-8 w-full max-w-sm shadow-2xl space-y-6"
+              className="bg-[var(--modal-bg)] rounded-[40px] p-8 w-full max-w-sm shadow-2xl space-y-6"
             >
               <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
                 <Trash2 size={32} />
               </div>
               <div className="text-center space-y-2">
-                <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Excluir Categoria?</h3>
-                <p className="text-sm text-gray-500 leading-relaxed">
+                <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Excluir Categoria?</h3>
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                   Esta categoria será removida de <strong>todos</strong> os seus registros de gratidão. Esta ação não pode ser desfeita.
                 </p>
               </div>
@@ -552,7 +552,7 @@ const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
                 </button>
                 <button
                   onClick={() => setIsConfirmingDelete(null)}
-                  className="w-full py-4 bg-gray-50 text-gray-500 rounded-2xl font-bold active:scale-95 transition-all"
+                  className="w-full py-4 bg-[var(--bg-secondary)] text-[var(--text-secondary)] rounded-2xl font-bold active:scale-95 transition-all"
                 >
                   Cancelar
                 </button>
@@ -568,14 +568,14 @@ const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
 const NotificationsScreen = ({ onBack }: { onBack: () => void }) => (
   <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto text-center">
     <header className="flex items-center gap-4">
-      <button onClick={onBack} className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400 active:scale-95 transition-all">
+      <button onClick={onBack} className="p-3 bg-[var(--bg-card)] rounded-2xl shadow-sm border border-[var(--border-color)] text-[var(--text-muted)] active:scale-95 transition-all">
         <ArrowLeft size={20} />
       </button>
-      <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Notificações</h2>
+      <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Notificações</h2>
     </header>
     <div className="py-20 space-y-4 opacity-50">
-      <Bell size={48} className="mx-auto text-[#4B5E40]" />
-      <p className="font-serif italic text-gray-500">Em breve: Configure seus lembretes e avisos aqui.</p>
+      <Bell size={48} className="mx-auto text-[var(--brand-green)]" />
+      <p className="font-serif italic text-[var(--text-secondary)]">Em breve: Configure seus lembretes e avisos aqui.</p>
     </div>
   </div>
 );
@@ -608,21 +608,21 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex justify-center items-center">
-        <h2 className="text-xl font-serif font-bold text-[#1A1A1A]">
+        <h2 className="text-xl font-serif font-bold text-[var(--text-primary)]">
           {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
         </h2>
       </header>
 
       <section className="space-y-6">
-        <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Como você se sente?</h3>
-        <div className="bg-[#F5F5F0] rounded-[32px] p-6 flex justify-between items-center">
+        <h3 className="text-3xl font-serif font-bold text-[var(--text-primary)]">Como você se sente?</h3>
+        <div className="bg-[var(--bg-secondary)] rounded-[32px] p-6 flex justify-between items-center">
           {moods.map((m) => (
             <button
               key={m}
               onClick={() => setMood(m)}
               className={cn(
                 "w-12 h-12 rounded-full flex items-center justify-center transition-all",
-                mood === m ? "bg-[#DDE2D1] scale-110 shadow-sm" : "opacity-50"
+                mood === m ? "bg-[var(--brand-green-light)] scale-110 shadow-sm" : "opacity-50"
               )}
             >
               <MoodIcon mood={m} size={28} active={mood === m} />
@@ -633,8 +633,8 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
 
       <section className="space-y-4">
         <div className="space-y-1">
-          <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Sou grato por...</h3>
-          <p className="text-xs text-gray-400 italic">Três pequenas coisas que iluminaram seu dia.</p>
+          <h3 className="text-3xl font-serif font-bold text-[var(--text-primary)]">Sou grato por...</h3>
+          <p className="text-xs text-[var(--text-muted)] italic">Três pequenas coisas que iluminaram seu dia.</p>
         </div>
         <div className="space-y-3">
           {gratitudes.map((g, i) => (
@@ -642,7 +642,7 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
               key={i}
               type="text"
               placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por último..."}
-              className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none italic text-gray-600"
+              className="w-full px-6 py-4 bg-[var(--input-bg)] rounded-2xl border-none focus:ring-2 focus:ring-[var(--brand-green)]/20 transition-all outline-none italic text-[var(--text-secondary)]"
               value={g}
               onChange={(e) => {
                 const newG = [...gratitudes];
@@ -655,7 +655,7 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Categorias</h3>
+        <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Categorias</h3>
         <div className="flex flex-wrap gap-2">
           {dynamicCategories.map(cat => (
             <button
@@ -670,8 +670,8 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
               className={cn(
                 "px-4 py-2 rounded-full text-xs font-bold transition-all border",
                 selectedCategories.includes(cat.name)
-                  ? "bg-[#4B5E40] text-white border-[#4B5E40]"
-                  : "bg-[#F5F5F0] text-gray-500 border-transparent"
+                  ? "bg-[var(--brand-green)] text-white border-[var(--brand-green)]"
+                  : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-transparent"
               )}
             >
               {cat.name} {selectedCategories.includes(cat.name) && <Check size={12} className="inline ml-1" />}
@@ -679,7 +679,7 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
           ))}
           <button
             onClick={() => onNavigate('categories')}
-            className="w-10 h-10 rounded-full bg-white border border-dashed border-gray-300 flex items-center justify-center text-gray-400 active:scale-95 transition-all"
+            className="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-dashed border-[var(--text-faint)] flex items-center justify-center text-[var(--text-muted)] active:scale-95 transition-all"
           >
             <Plus size={20} />
           </button>
@@ -687,16 +687,16 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Notas livres</h3>
+        <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Notas livres</h3>
         <textarea
           placeholder="O que mais está em sua mente hoje?"
-          className="w-full h-40 px-6 py-6 bg-[#F5F5F0] rounded-[32px] border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none resize-none text-gray-600"
+          className="w-full h-40 px-6 py-6 bg-[var(--input-bg)] rounded-[32px] border-none focus:ring-2 focus:ring-[var(--brand-green)]/20 transition-all outline-none resize-none text-[var(--text-secondary)]"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
       </section>
 
-      <Button onClick={handleSave} className="w-full py-5 text-lg shadow-xl shadow-[#4B5E40]/20">Salvar Registro</Button>
+      <Button onClick={handleSave} className="w-full py-5 text-lg shadow-xl shadow-[var(--brand-green)]/20">Salvar Registro</Button>
     </div>
   );
 };
@@ -728,19 +728,19 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex justify-center items-center">
-        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Histórico</h2>
+        <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Histórico</h2>
       </header>
 
-      <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
+      <div className="bg-[var(--bg-secondary)] p-1.5 rounded-2xl flex">
         <button
           onClick={() => setView('lista')}
-          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'lista' ? "bg-[#4B5E40] text-white shadow-sm" : "text-gray-400")}
+          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'lista' ? "bg-[var(--brand-green)] text-white shadow-sm" : "text-[var(--text-muted)]")}
         >
           Lista
         </button>
         <button
           onClick={() => setView('calendario')}
-          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'calendario' ? "bg-[#4B5E40] text-white shadow-sm" : "text-gray-400")}
+          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", view === 'calendario' ? "bg-[var(--brand-green)] text-white shadow-sm" : "text-[var(--text-muted)]")}
         >
           Calendário
         </button>
@@ -749,11 +749,11 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
       {view === 'lista' ? (
         <div className="space-y-6">
           <div className="relative">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
             <input
               type="text"
               placeholder="Buscar nas memórias..."
-              className="w-full pl-12 pr-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 outline-none"
+              className="w-full pl-12 pr-6 py-4 bg-[var(--bg-secondary)] rounded-2xl border-none focus:ring-2 focus:ring-[var(--brand-green)]/20 outline-none text-[var(--text-primary)]"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -765,8 +765,8 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
               className={cn(
                 "px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all",
                 selectedCategoryFilters.length === 0
-                  ? "bg-[#4B5E40] text-white border-[#4B5E40]"
-                  : "bg-[#F5F5F0] text-gray-500 border-transparent"
+                  ? "bg-[var(--brand-green)] text-white border-[var(--brand-green)]"
+                  : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-transparent"
               )}
             >
               Todos
@@ -784,8 +784,8 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
                 className={cn(
                   "px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all",
                   selectedCategoryFilters.includes(cat.name)
-                    ? "bg-[#4B5E40] text-white border-[#4B5E40]"
-                    : "bg-[#F5F5F0] text-gray-500 border-transparent"
+                    ? "bg-[var(--brand-green)] text-white border-[var(--brand-green)]"
+                    : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-transparent"
                 )}
               >
                 {cat.name}
@@ -793,25 +793,25 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
             ))}
           </div>
 
-          <div className="space-y-8 relative before:absolute before:left-[11px] before:top-4 before:bottom-4 before:w-px before:bg-gray-100">
+          <div className="space-y-8 relative before:absolute before:left-[11px] before:top-4 before:bottom-4 before:w-px before:bg-[var(--border-color)]">
             {filteredEntries.map((entry, i) => (
               <div key={entry.id} className="relative pl-10">
-                <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-white border-4 border-[#4B5E40] z-10 shadow-sm" />
+                <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-[var(--bg-card)] border-4 border-[var(--brand-green)] z-10 shadow-sm" />
                 <Card
                   key={entry.id}
-                  className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
+                  className="bg-[var(--bg-card-alt)] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[var(--bg-secondary)]"
                   onClick={() => setSelectedEntry(entry)}
                 >
                   <div className="space-y-4">
-                    <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                    <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
                       {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
                     </span>
-                    <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
+                    <p className="text-lg font-serif italic text-[var(--text-primary)] leading-relaxed line-clamp-2">
                       "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {entry.categories.map(cat => (
-                        <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                        <span key={cat} className="px-3 py-1 bg-[var(--bg-card)] rounded-full text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase border border-[var(--border-color)]">
                           #{cat.toLowerCase()}
                         </span>
                       ))}
@@ -825,14 +825,14 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
       ) : (
         <div className="space-y-8">
           <div className="flex justify-between items-center px-2">
-            <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="text-gray-400"><ArrowLeft size={20} /></button>
-            <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">{format(currentMonth, "MMMM yyyy", { locale: ptBR })}</h3>
-            <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="text-gray-400 rotate-180"><ArrowLeft size={20} /></button>
+            <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="text-[var(--text-muted)]"><ArrowLeft size={20} /></button>
+            <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">{format(currentMonth, "MMMM yyyy", { locale: ptBR })}</h3>
+            <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="text-[var(--text-muted)] rotate-180"><ArrowLeft size={20} /></button>
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center">
             {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(d => (
-              <div key={d} className="text-[10px] font-bold text-gray-300 py-2 uppercase tracking-widest">{d}</div>
+              <div key={d} className="text-[10px] font-bold text-[var(--text-faint)] py-2 uppercase tracking-widest">{d}</div>
             ))}
             {monthDays.map((day, i) => {
               const entry = entries.find(e => isSameDay(new Date(e.date), day));
@@ -848,23 +848,23 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
                 >
                   <span className={cn(
                     "text-sm font-medium w-8 h-8 flex items-center justify-center rounded-full transition-all",
-                    !isCurrentMonth ? "text-gray-200" : "text-gray-600",
-                    isToday ? "bg-[#4B5E40] text-white shadow-lg" : "",
-                    isSelected && !isToday ? "border-2 border-[#4B5E40] text-[#4B5E40]" : ""
+                    !isCurrentMonth ? "text-[var(--text-faint)]" : "text-[var(--text-secondary)]",
+                    isToday ? "bg-[var(--brand-green)] text-white shadow-lg" : "",
+                    isSelected && !isToday ? "border-2 border-[var(--brand-green)] text-[var(--brand-green)]" : ""
                   )}>
                     {format(day, 'd')}
                   </span>
                   {entry && (
-                    <div className="absolute bottom-1 w-1 h-1 rounded-full bg-[#4B5E40]" />
+                    <div className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--brand-green)]" />
                   )}
                 </div>
               );
             })}
           </div>
 
-          <div className="flex justify-center gap-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+          <div className="flex justify-center gap-6 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#4B5E40]" /> Feliz / Energizado
+              <div className="w-2 h-2 rounded-full bg-[var(--brand-green)]" /> Feliz / Energizado
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-purple-400" /> Calmo / Sereno
@@ -872,24 +872,24 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
           </div>
 
           <section className="space-y-4">
-            <h4 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Registros de {format(selectedDate, "d 'de' MMMM", { locale: ptBR })}</h4>
+            <h4 className="text-[10px] font-bold text-[var(--text-muted)] tracking-[0.3em] uppercase">Registros de {format(selectedDate, "d 'de' MMMM", { locale: ptBR })}</h4>
             {entries.filter(e => isSameDay(new Date(e.date), selectedDate)).length > 0 ? (
               entries.filter(e => isSameDay(new Date(e.date), selectedDate)).map(entry => (
                 <Card
                   key={entry.id}
-                  className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
+                  className="bg-[var(--bg-card-alt)] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[var(--bg-secondary)]"
                   onClick={() => setSelectedEntry(entry)}
                 >
                   <div className="space-y-4">
-                    <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                    <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
                       {format(new Date(entry.date), "HH:mm")}
                     </span>
-                    <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
+                    <p className="text-lg font-serif italic text-[var(--text-primary)] leading-relaxed line-clamp-2">
                       "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {entry.categories.map(cat => (
-                        <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                        <span key={cat} className="px-3 py-1 bg-[var(--bg-card)] rounded-full text-[10px] font-bold text-[var(--text-muted)] tracking-wider uppercase border border-[var(--border-color)]">
                           #{cat.toLowerCase()}
                         </span>
                       ))}
@@ -898,7 +898,7 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
                 </Card>
               ))
             ) : (
-              <p className="text-center text-gray-300 py-12 italic border-2 border-dashed border-gray-100 rounded-[32px]">
+              <p className="text-center text-[var(--text-faint)] py-12 italic border-2 border-dashed border-[var(--border-color)] rounded-[32px]">
                 Nenhuma reflexão neste dia.
               </p>
             )}
@@ -915,27 +915,27 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
           <div className="space-y-8">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
+                <div className="w-14 h-14 bg-[var(--bg-accent)] rounded-2xl flex items-center justify-center">
                   <MoodIcon mood={selectedEntry.mood} size={28} active />
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Humor</p>
-                  <h4 className="text-xl font-serif font-bold text-[#1A1A1A] capitalize">{selectedEntry.mood}</h4>
+                  <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">Humor</p>
+                  <h4 className="text-xl font-serif font-bold text-[var(--text-primary)] capitalize">{selectedEntry.mood}</h4>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">{format(new Date(selectedEntry.date), "EEEE", { locale: ptBR })}</p>
-                <p className="text-sm font-serif font-bold text-[#1A1A1A]">{format(new Date(selectedEntry.date), "d 'de' MMMM, HH:mm", { locale: ptBR })}</p>
+                <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">{format(new Date(selectedEntry.date), "EEEE", { locale: ptBR })}</p>
+                <p className="text-sm font-serif font-bold text-[var(--text-primary)]">{format(new Date(selectedEntry.date), "d 'de' MMMM, HH:mm", { locale: ptBR })}</p>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Gratidões do Dia</h5>
+              <h5 className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">Gratidões do Dia</h5>
               <div className="space-y-3">
                 {selectedEntry.gratitudes.map((g, i) => (
-                  <div key={i} className="flex gap-4 items-start bg-[#F5F5F0] p-4 rounded-2xl">
-                    <span className="w-6 h-6 rounded-full bg-[#4B5E40] text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
-                    <p className="font-serif italic text-[#1A1A1A] leading-relaxed">{g}</p>
+                  <div key={i} className="flex gap-4 items-start bg-[var(--bg-secondary)] p-4 rounded-2xl">
+                    <span className="w-6 h-6 rounded-full bg-[var(--brand-green)] text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                    <p className="font-serif italic text-[var(--text-primary)] leading-relaxed">{g}</p>
                   </div>
                 ))}
               </div>
@@ -943,11 +943,11 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
 
             {selectedEntry.notes && (
               <div className="space-y-4">
-                <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase flex items-center gap-2">
+                <h5 className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase flex items-center gap-2">
                   <Edit2 size={12} /> Nota Livre
                 </h5>
-                <div className="bg-[#FAF9F6] p-6 rounded-[32px] border border-black/5 shadow-sm">
-                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap italic">
+                <div className="bg-[var(--bg-card-alt)] p-6 rounded-[32px] border border-[var(--border-color)] shadow-sm">
+                  <p className="text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap italic">
                     "{selectedEntry.notes}"
                   </p>
                 </div>
@@ -956,7 +956,7 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
 
             <div className="flex flex-wrap gap-2 pt-4">
               {selectedEntry.categories.map(cat => (
-                <span key={cat} className="px-4 py-2 bg-[#F5F5F0] rounded-full text-xs font-bold text-gray-600 border border-black/5">
+                <span key={cat} className="px-4 py-2 bg-[var(--bg-secondary)] rounded-full text-xs font-bold text-[var(--text-secondary)] border border-[var(--border-color)]">
                   #{cat}
                 </span>
               ))}
@@ -968,11 +968,13 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
   );
 };
 
-const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
+const ProfileScreen = ({ user, profile, onLogout, onNavigate, darkMode, onToggleDark }: {
   user: FirebaseUser,
   profile: UserProfile | null,
   onLogout: () => void,
-  onNavigate: (screen: string) => void
+  onNavigate: (screen: string) => void,
+  darkMode: boolean,
+  onToggleDark: () => void
 }) => {
   const menuItems = [
     { id: 'stats', icon: Activity, label: 'Minhas Estatísticas', color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -982,45 +984,55 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex justify-center items-center h-12">
-        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Perfil</h2>
+        <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Perfil</h2>
       </header>
 
       <div className="flex flex-col items-center text-center space-y-4">
-        <div className="w-32 h-32 rounded-[40px] overflow-hidden border-4 border-white shadow-xl">
+        <div className="w-32 h-32 rounded-[40px] overflow-hidden border-4 border-[var(--img-border)] shadow-xl">
           <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
         </div>
         <div>
-          <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">{profile?.displayName || user.displayName || 'Usuário'}</h3>
+          <h3 className="text-3xl font-serif font-bold text-[var(--text-primary)]">{profile?.displayName || user.displayName || 'Usuário'}</h3>
         </div>
       </div>
 
       <div className="space-y-6">
-        <h4 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Configurações Gerais</h4>
+        <h4 className="text-[10px] font-bold text-[var(--text-muted)] tracking-[0.3em] uppercase">Configurações Gerais</h4>
         <Card className="p-2 space-y-1">
           {menuItems.map((item) => (
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-2xl transition-all group"
+              className="w-full flex items-center justify-between p-4 hover:bg-[var(--bg-secondary)] rounded-2xl transition-all group"
             >
               <div className="flex items-center gap-4">
                 <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-all group-hover:scale-110", item.bg, item.color)}>
                   <item.icon size={20} />
                 </div>
-                <span className="font-medium text-gray-700">{item.label}</span>
+                <span className="font-medium text-[var(--text-secondary)]">{item.label}</span>
               </div>
-              <ChevronRight size={18} className="text-gray-300" />
+              <ChevronRight size={18} className="text-[var(--text-faint)]" />
             </button>
           ))}
           <div className="w-full flex items-center justify-between p-4">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500">
+              <div className="w-10 h-10 bg-[var(--bg-secondary)] rounded-xl flex items-center justify-center text-[var(--text-secondary)]">
                 <Moon size={20} />
               </div>
-              <span className="font-medium text-gray-700">Tema Escuro</span>
+              <span className="font-medium text-[var(--text-secondary)]">Tema Escuro</span>
             </div>
-            <div className="w-12 h-6 bg-gray-200 rounded-full relative p-1 cursor-pointer">
-              <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
+            <div
+              onClick={onToggleDark}
+              className={cn(
+                "w-12 h-7 rounded-full relative p-1 cursor-pointer transition-colors",
+                darkMode ? "bg-[var(--brand-green)]" : "bg-[var(--toggle-bg)]"
+              )}
+            >
+              <motion.div
+                animate={{ x: darkMode ? 20 : 0 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                className="w-5 h-5 bg-white rounded-full shadow-sm"
+              />
             </div>
           </div>
         </Card>
@@ -1028,14 +1040,14 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
 
       <button
         onClick={onLogout}
-        className="w-full flex items-center justify-center gap-2 py-4 text-red-400 font-bold hover:bg-red-50 rounded-2xl transition-all"
+        className="w-full flex items-center justify-center gap-2 py-4 text-red-400 font-bold hover:bg-red-50/50 rounded-2xl transition-all"
       >
         <LogOut size={20} />
         Sair da conta
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.12 - Feito com intenção</p>
+        <p className="text-[8px] font-bold text-[var(--text-faint)] tracking-[0.3em] uppercase">Versão 1.0.12 - Feito com intenção</p>
       </div>
     </div>
   );
@@ -1048,15 +1060,15 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex items-center gap-4">
-        <button onClick={onBack} className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400">
+        <button onClick={onBack} className="p-3 bg-[var(--bg-card)] rounded-2xl shadow-sm border border-[var(--border-color)] text-[var(--text-muted)]">
           <ArrowLeft size={20} />
         </button>
-        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Configurações</h2>
+        <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Configurações</h2>
       </header>
 
       <div className="space-y-4">
-        <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">Metas de Bem-estar</h3>
-        <p className="text-sm text-gray-400 leading-relaxed">
+        <h3 className="text-3xl font-serif font-bold text-[var(--text-primary)]">Metas de Bem-estar</h3>
+        <p className="text-sm text-[var(--text-muted)] leading-relaxed">
           O equilíbrio entre o corpo e a mente começa com pequenos rituais diários. Definir metas realistas de hidratação e descanso transforma sua rotina em um ato de autocuidado consciente.
         </p>
       </div>
@@ -1068,22 +1080,22 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
               <Droplets size={24} />
             </div>
             <div>
-              <h4 className="font-serif font-bold text-lg">Meta de Hidratação Diária</h4>
-              <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Recomendação: 2L a 3L</p>
+              <h4 className="font-serif font-bold text-lg text-[var(--text-primary)]">Meta de Hidratação Diária</h4>
+              <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">Recomendação: 2L a 3L</p>
             </div>
           </div>
           <div className="text-center space-y-6">
-            <span className="text-6xl font-serif font-bold text-[#1A1A1A]">{hydration.toFixed(1)}<span className="text-2xl ml-1">L</span></span>
+            <span className="text-6xl font-serif font-bold text-[var(--text-primary)]">{hydration.toFixed(1)}<span className="text-2xl ml-1">L</span></span>
             <div className="flex items-center gap-4">
-              <button onClick={() => setHydration(Math.max(0, hydration - 0.1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">-</button>
+              <button onClick={() => setHydration(Math.max(0, hydration - 0.1))} className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center text-[var(--text-muted)] shadow-sm">-</button>
               <input
                 type="range"
                 min="0" max="5" step="0.1"
                 value={hydration}
                 onChange={(e) => setHydration(parseFloat(e.target.value))}
-                className="flex-1 h-1.5 bg-gray-100 rounded-full appearance-none accent-[#4B5E40]"
+                className="flex-1 h-1.5 bg-[var(--progress-track)] rounded-full appearance-none accent-[var(--brand-green)]"
               />
-              <button onClick={() => setHydration(Math.min(5, hydration + 0.1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">+</button>
+              <button onClick={() => setHydration(Math.min(5, hydration + 0.1))} className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center text-[var(--text-muted)] shadow-sm">+</button>
             </div>
           </div>
         </Card>
@@ -1094,29 +1106,29 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
               <Moon size={24} />
             </div>
             <div>
-              <h4 className="font-serif font-bold text-lg">Meta de Sono Ideal</h4>
-              <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Recomendação: 7H a 9H</p>
+              <h4 className="font-serif font-bold text-lg text-[var(--text-primary)]">Meta de Sono Ideal</h4>
+              <p className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">Recomendação: 7H a 9H</p>
             </div>
           </div>
           <div className="text-center space-y-6">
-            <span className="text-6xl font-serif font-bold text-[#1A1A1A]">{sleep}<span className="text-2xl ml-1">h</span></span>
+            <span className="text-6xl font-serif font-bold text-[var(--text-primary)]">{sleep}<span className="text-2xl ml-1">h</span></span>
             <div className="flex items-center gap-4">
-              <button onClick={() => setSleep(Math.max(0, sleep - 1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">-</button>
+              <button onClick={() => setSleep(Math.max(0, sleep - 1))} className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center text-[var(--text-muted)] shadow-sm">-</button>
               <input
                 type="range"
                 min="0" max="12" step="1"
                 value={sleep}
                 onChange={(e) => setSleep(parseInt(e.target.value))}
-                className="flex-1 h-1.5 bg-gray-100 rounded-full appearance-none accent-[#4B5E40]"
+                className="flex-1 h-1.5 bg-[var(--progress-track)] rounded-full appearance-none accent-[var(--brand-green)]"
               />
-              <button onClick={() => setSleep(Math.min(12, sleep + 1))} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 shadow-sm">+</button>
+              <button onClick={() => setSleep(Math.min(12, sleep + 1))} className="w-10 h-10 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center text-[var(--text-muted)] shadow-sm">+</button>
             </div>
           </div>
         </Card>
       </div>
 
-      <Button onClick={() => onUpdateGoals(hydration, sleep)} className="w-full py-5 text-lg shadow-xl shadow-[#4B5E40]/20">Salvar Alterações</Button>
-      <p className="text-center text-[10px] font-bold text-gray-300 tracking-widest uppercase">Última atualização: Hoje, 08:30</p>
+      <Button onClick={() => onUpdateGoals(hydration, sleep)} className="w-full py-5 text-lg shadow-xl shadow-[var(--brand-green)]/20">Salvar Alterações</Button>
+      <p className="text-center text-[10px] font-bold text-[var(--text-faint)] tracking-widest uppercase">Última atualização: Hoje, 08:30</p>
     </div>
   );
 };
@@ -1191,17 +1203,17 @@ const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
   return (
     <div className="pb-40 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex items-center justify-center">
-        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Estatísticas</h2>
+        <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">Minhas Estatísticas</h2>
       </header>
 
-      <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
+      <div className="bg-[var(--bg-secondary)] p-1.5 rounded-2xl flex">
         {(['Semana', 'Mês', 'Ano'] as const).map(t => (
           <button
             key={t}
             onClick={() => setPeriod(t)}
             className={cn(
               "flex-1 py-3 rounded-xl text-sm font-bold transition-all",
-              period === t ? "bg-white text-[#4B5E40] shadow-sm" : "text-gray-400"
+              period === t ? "bg-[var(--bg-card)] text-[var(--brand-green)] shadow-sm" : "text-[var(--text-muted)]"
             )}
           >
             {t}
@@ -1210,7 +1222,7 @@ const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
       </div>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tendência de Humor</h3>
+        <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Tendência de Humor</h3>
         <Card className="h-64 p-4">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={stats.moodTrend}>
@@ -1220,7 +1232,7 @@ const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
                   <stop offset="95%" stopColor="#4B5E40" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
               <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold', fill: '#ccc' }} />
               <YAxis hide domain={[0, 6]} />
               <Tooltip />
@@ -1231,58 +1243,58 @@ const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
       </section>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card className="space-y-2 bg-[#F2F4ED] border-none">
-          <div className="flex items-center gap-2 text-[#4B5E40]">
+        <Card className="space-y-2 bg-[var(--bg-accent)] border-none">
+          <div className="flex items-center gap-2 text-[var(--brand-green)]">
             <Heart size={16} />
             <span className="text-[10px] font-bold tracking-widest uppercase">Total</span>
           </div>
-          <p className="text-3xl font-serif font-bold text-[#4B5E40]">{stats.totalGratitudes}</p>
-          <p className="text-[10px] font-bold text-[#4B5E40]/60 uppercase tracking-wider">Gratidões no período</p>
+          <p className="text-3xl font-serif font-bold text-[var(--brand-green)]">{stats.totalGratitudes}</p>
+          <p className="text-[10px] font-bold text-[var(--brand-green)]/60 uppercase tracking-wider">Gratidões no período</p>
         </Card>
-        <Card className="space-y-2 bg-[#F7F2F9] border-none">
-          <div className="flex items-center gap-2 text-[#7C5A94]">
+        <Card className="space-y-2 bg-[var(--bg-accent-purple)] border-none">
+          <div className="flex items-center gap-2 text-[var(--brand-purple)]">
             <Activity size={16} />
             <span className="text-[10px] font-bold tracking-widest uppercase">Média de gratidões</span>
           </div>
-          <p className="text-3xl font-serif font-bold text-[#7C5A94]">{stats.avgGratitudes}</p>
-          <p className="text-[10px] font-bold text-[#7C5A94]/60 uppercase tracking-wider">Por registro</p>
+          <p className="text-3xl font-serif font-bold text-[var(--brand-purple)]">{stats.avgGratitudes}</p>
+          <p className="text-[10px] font-bold text-[var(--brand-purple)]/60 uppercase tracking-wider">Por registro</p>
         </Card>
       </div>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Frequência por Categoria</h3>
+        <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Frequência por Categoria</h3>
         <Card className="p-6">
           <div className="space-y-4">
             {stats.categoryData.length > 0 ? stats.categoryData.map((item) => (
               <div key={item.name} className="space-y-2">
-                <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-gray-400">
+                <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   <span>{item.name}</span>
                   <span>{item.count}</span>
                 </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-[var(--progress-track)] rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(item.count / stats.totalGratitudes) * 100}%` }}
-                    className="h-full bg-[#4B5E40]"
+                    className="h-full bg-[var(--brand-green)]"
                   />
                 </div>
               </div>
             )) : (
-              <p className="text-center text-gray-400 italic text-sm py-4">Nenhum dado neste período</p>
+              <p className="text-center text-[var(--text-muted)] italic text-sm py-4">Nenhum dado neste período</p>
             )}
           </div>
         </Card>
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tags em Destaque</h3>
+        <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Tags em Destaque</h3>
         <div className="flex flex-wrap gap-2">
           {Object.entries(stats.catCounts).length > 0 ? Object.entries(stats.catCounts).map(([tag, count]) => (
-            <span key={tag} className="px-4 py-2 rounded-full text-[10px] font-bold border border-black/5 bg-[#FAF9F6] text-gray-500 uppercase tracking-wider">
+            <span key={tag} className="px-4 py-2 rounded-full text-[10px] font-bold border border-[var(--border-color)] bg-[var(--bg-card-alt)] text-[var(--text-secondary)] uppercase tracking-wider">
               #{tag} ({count})
             </span>
           )) : (
-            <p className="text-center text-gray-400 italic text-sm w-full py-4">Nenhuma tag utilizada</p>
+            <p className="text-center text-[var(--text-muted)] italic text-sm w-full py-4">Nenhuma tag utilizada</p>
           )}
         </div>
       </section>
@@ -1299,6 +1311,14 @@ export default function App() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [activeTab, setActiveTab] = useState('home');
   const [loading, setLoading] = useState(true);
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem('darkMode') === 'true';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    localStorage.setItem('darkMode', String(darkMode));
+  }, [darkMode]);
 
   const calculateStreak = useCallback((journalEntries: JournalEntry[]) => {
     if (journalEntries.length === 0) return 0;
@@ -1526,11 +1546,11 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FDFDFB] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 border-4 border-[#4B5E40]/20 border-t-[#4B5E40] rounded-full"
+          className="w-12 h-12 border-4 border-[var(--brand-green)]/20 border-t-[var(--brand-green)] rounded-full"
         />
       </div>
     );
@@ -1541,7 +1561,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDFDFB] font-sans text-[#1A1A1A]">
+    <div className="min-h-screen bg-[var(--bg-primary)] font-sans text-[var(--text-primary)] transition-colors duration-300">
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
@@ -1566,6 +1586,8 @@ export default function App() {
               profile={profile}
               onLogout={() => signOut(auth)}
               onNavigate={setActiveTab}
+              darkMode={darkMode}
+              onToggleDark={() => setDarkMode(!darkMode)}
             />
           )}
           {activeTab === 'goals' && (
@@ -1600,7 +1622,7 @@ export default function App() {
               opacity: activeTab === 'register' ? 0 : 1
             }}
             onClick={() => setActiveTab('register')}
-            className="fixed bottom-32 right-6 w-16 h-16 bg-[#7C5A94] rounded-full shadow-2xl z-50 flex items-center justify-center text-white active:scale-95 transition-all shadow-[#7C5A94]/40"
+            className="fixed bottom-32 right-6 w-16 h-16 bg-[var(--brand-purple)] rounded-full shadow-2xl z-50 flex items-center justify-center text-white active:scale-95 transition-all shadow-[var(--brand-purple)]/40"
           >
             <Plus size={32} />
           </motion.button>
