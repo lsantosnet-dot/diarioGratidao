@@ -150,6 +150,34 @@ const Navbar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: 
     </nav>
   );
 };
+const BottomSheet = ({ isOpen, onClose, title, children }: { isOpen: boolean, onClose: () => void, title?: string, children: React.ReactNode }) => {
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60]"
+          />
+          <motion.div
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-[40px] z-[70] p-8 pb-12 shadow-2xl max-h-[90vh] overflow-y-auto"
+          >
+            <div className="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-8" />
+            {title && <h3 className="text-2xl font-serif font-bold text-[#1A1A1A] mb-6">{title}</h3>}
+            {children}
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};
 
 // --- Screens ---
 
@@ -196,15 +224,14 @@ const AuthScreen = ({ onLogin }: { onLogin: () => void }) => {
   );
 };
 
-const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavigate }: {
+const HomeScreen = ({ user, profile, entries, onNavigate }: {
   user: FirebaseUser,
   profile: UserProfile | null,
   entries: JournalEntry[],
-  onAddHydration: (ml: number) => void,
-  onAddSleep: (hours: number) => void,
   onNavigate: (tab: string) => void
 }) => {
   const [quote, setQuote] = useState<QuoteType | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
 
   useEffect(() => {
     const fetchQuote = async () => {
@@ -261,7 +288,7 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
       </header>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card
+        <Card 
           onClick={() => onNavigate('history')}
           className="bg-[#F2F4ED] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
         >
@@ -271,7 +298,7 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
           <span className="text-2xl font-serif font-bold text-[#4B5E40]">{profile?.streak || 0} dias</span>
           <span className="text-[10px] font-bold text-[#4B5E40]/60 tracking-wider uppercase">Seguidos</span>
         </Card>
-        <Card
+        <Card 
           onClick={() => onNavigate('stats')}
           className="bg-[#F7F2F9] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
         >
@@ -332,18 +359,21 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
         </div>
       </Card>
 
-
       <section className="space-y-4">
         <h3 className="text-2xl font-serif font-bold text-[#1A1A1A]">Últimas Reflexões</h3>
         {entries.length > 0 ? (
           <div className="space-y-4">
             {entries.slice(0, 3).map((entry) => (
-              <Card key={entry.id} className="bg-[#FAF9F6] border-none">
+              <Card 
+                key={entry.id} 
+                className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
+                onClick={() => setSelectedEntry(entry)}
+              >
                 <div className="space-y-4">
                   <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
                     {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
                   </span>
-                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed">
+                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
                     "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -361,9 +391,112 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
           <p className="text-center text-gray-400 py-8 italic">Nenhuma reflexão ainda. Comece hoje!</p>
         )}
       </section>
+
+      <BottomSheet
+        isOpen={!!selectedEntry}
+        onClose={() => setSelectedEntry(null)}
+        title="Detalhes da Reflexão"
+      >
+        {selectedEntry && (
+          <div className="space-y-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
+                  <MoodIcon mood={selectedEntry.mood} size={28} active />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Humor</p>
+                  <h4 className="text-xl font-serif font-bold text-[#1A1A1A] capitalize">{selectedEntry.mood}</h4>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">{format(new Date(selectedEntry.date), "EEEE", { locale: ptBR })}</p>
+                <p className="text-sm font-serif font-bold text-[#1A1A1A]">{format(new Date(selectedEntry.date), "d 'de' MMMM, HH:mm", { locale: ptBR })}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Gratidões do Dia</h5>
+              <div className="space-y-3">
+                {selectedEntry.gratitudes.map((g, i) => (
+                  <div key={i} className="flex gap-4 items-start bg-[#F5F5F0] p-4 rounded-2xl">
+                    <span className="w-6 h-6 rounded-full bg-[#4B5E40] text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                    <p className="font-serif italic text-[#1A1A1A] leading-relaxed">{g}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {selectedEntry.notes && (
+              <div className="space-y-4">
+                <h5 className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Notas & Reflexões</h5>
+                <Card className="bg-[#FAF9F6] border-none">
+                  <p className="text-gray-600 leading-relaxed whitespace-pre-wrap">{selectedEntry.notes}</p>
+                </Card>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-blue-50/50 p-4 rounded-2xl space-y-2 border border-blue-100/50">
+                <div className="flex items-center gap-2 text-blue-500">
+                  <Droplets size={16} />
+                  <span className="text-[10px] font-bold tracking-widest uppercase">Hidratação</span>
+                </div>
+                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.hydration_ml / 1000}L</p>
+              </div>
+              <div className="bg-purple-50/50 p-4 rounded-2xl space-y-2 border border-purple-100/50">
+                <div className="flex items-center gap-2 text-purple-500">
+                  <Moon size={16} />
+                  <span className="text-[10px] font-bold tracking-widest uppercase">Sono</span>
+                </div>
+                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.sleep_hours}h</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-4">
+              {selectedEntry.categories.map(cat => (
+                <span key={cat} className="px-4 py-2 bg-[#F5F5F0] rounded-full text-xs font-bold text-gray-600 border border-black/5">
+                  #{cat}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 };
+
+const CategoriesScreen = ({ onBack }: { onBack: () => void }) => (
+  <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto text-center">
+    <header className="flex items-center gap-4">
+      <button onClick={onBack} className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400 active:scale-95 transition-all">
+        <ArrowLeft size={20} />
+      </button>
+      <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Categorias</h2>
+    </header>
+    <div className="py-20 space-y-4 opacity-50">
+      <Heart size={48} className="mx-auto text-[#4B5E40]" />
+      <p className="font-serif italic text-gray-500">Em breve: Gerencie suas categorias personalizadas aqui.</p>
+    </div>
+  </div>
+);
+
+const NotificationsScreen = ({ onBack }: { onBack: () => void }) => (
+  <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto text-center">
+    <header className="flex items-center gap-4">
+      <button onClick={onBack} className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400 active:scale-95 transition-all">
+        <ArrowLeft size={20} />
+      </button>
+      <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Notificações</h2>
+    </header>
+    <div className="py-20 space-y-4 opacity-50">
+      <Bell size={48} className="mx-auto text-[#4B5E40]" />
+      <p className="font-serif italic text-gray-500">Em breve: Configure seus lembretes e avisos aqui.</p>
+    </div>
+  </div>
+);
+
 
 const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => void }) => {
   const [mood, setMood] = useState<Mood>('calmo');
@@ -782,7 +915,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.8 • Feito com intenção</p>
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.9 • Feito com intenção</p>
       </div>
     </div>
   );
@@ -1173,8 +1306,6 @@ export default function App() {
               user={user}
               profile={profile}
               entries={entries}
-              onAddHydration={handleAddHydration}
-              onAddSleep={handleAddSleep}
               onNavigate={setActiveTab}
             />
           )}
@@ -1201,10 +1332,16 @@ export default function App() {
               onBack={() => setActiveTab('home')}
             />
           )}
+          {activeTab === 'categories' && (
+            <CategoriesScreen onBack={() => setActiveTab('profile')} />
+          )}
+          {activeTab === 'notifications' && (
+            <NotificationsScreen onBack={() => setActiveTab('profile')} />
+          )}
         </motion.div>
       </AnimatePresence>
 
-      {activeTab !== 'goals' && activeTab !== 'stats' && (
+      {(activeTab === 'home' || activeTab === 'history' || activeTab === 'register' || activeTab === 'profile') && (
         <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
       )}
     </div>
