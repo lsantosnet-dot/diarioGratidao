@@ -977,28 +977,17 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
   const menuItems = [
     { id: 'stats', icon: Activity, label: 'Minhas Estatísticas', color: 'text-blue-500', bg: 'bg-blue-50' },
     { id: 'categories', icon: Heart, label: 'Minhas Categorias', color: 'text-emerald-500', bg: 'bg-emerald-50' },
-    { id: 'goals', icon: Settings, label: 'Metas de Bem-estar', color: 'text-amber-500', bg: 'bg-amber-50' },
-    { id: 'notifications', icon: Bell, label: 'Notificações', color: 'text-indigo-500', bg: 'bg-indigo-50' },
   ];
 
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
-      <header className="flex justify-between items-center">
-        <div className="w-10 h-10 rounded-full overflow-hidden">
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mariana" alt="User" />
-        </div>
+      <header className="flex justify-center items-center h-12">
         <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Perfil</h2>
-        <button className="text-gray-400"><Bell size={20} /></button>
       </header>
 
       <div className="flex flex-col items-center text-center space-y-4">
-        <div className="relative">
-          <div className="w-32 h-32 rounded-[40px] overflow-hidden border-4 border-white shadow-xl">
-            <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
-          </div>
-          <button className="absolute bottom-0 right-0 w-10 h-10 bg-[#4B5E40] rounded-full border-4 border-white flex items-center justify-center text-white shadow-lg">
-            <Edit2 size={16} />
-          </button>
+        <div className="w-32 h-32 rounded-[40px] overflow-hidden border-4 border-white shadow-xl">
+          <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
         </div>
         <div>
           <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">{profile?.displayName || user.displayName || 'Usuário'}</h3>
@@ -1034,15 +1023,6 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
               <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
             </div>
           </div>
-          <button className="w-full flex items-center justify-between p-4 hover:bg-gray-50 rounded-2xl transition-all group">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500">
-                <Activity size={20} />
-              </div>
-              <span className="font-medium text-gray-700">Privacidade e Dados</span>
-            </div>
-            <ChevronRight size={18} className="text-gray-300" />
-          </button>
         </Card>
       </div>
 
