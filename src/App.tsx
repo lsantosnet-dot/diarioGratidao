@@ -707,6 +707,7 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
   const [selectedCategoryFilters, setSelectedCategoryFilters] = useState<string[]>([]);
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const filteredEntries = entries.filter(e => {
     const matchesSearch = e.notes.toLowerCase().includes(search.toLowerCase()) ||
@@ -727,8 +728,8 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex justify-center items-center">
-      <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Histórico</h2>
-    </header>
+        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Histórico</h2>
+      </header>
 
       <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
         <button
@@ -837,17 +838,19 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
               const entry = entries.find(e => isSameDay(new Date(e.date), day));
               const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
               const isToday = isSameDay(day, new Date());
+              const isSelected = isSameDay(day, selectedDate);
 
               return (
                 <div
                   key={i}
                   className="aspect-square flex flex-col items-center justify-center relative cursor-pointer"
-                  onClick={() => entry && setSelectedEntry(entry)}
+                  onClick={() => setSelectedDate(day)}
                 >
                   <span className={cn(
                     "text-sm font-medium w-8 h-8 flex items-center justify-center rounded-full transition-all",
                     !isCurrentMonth ? "text-gray-200" : "text-gray-600",
-                    isToday ? "bg-[#4B5E40] text-white shadow-lg" : ""
+                    isToday ? "bg-[#4B5E40] text-white shadow-lg" : "",
+                    isSelected && !isToday ? "border-2 border-[#4B5E40] text-[#4B5E40]" : ""
                   )}>
                     {format(day, 'd')}
                   </span>
@@ -869,60 +872,36 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
           </div>
 
           <section className="space-y-4">
-            <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">Registros do dia</h4>
-            {entries.filter(e => isSameDay(new Date(e.date), currentMonth)).map(entry => (
-              <Card
-                key={entry.id}
-                className="space-y-4 cursor-pointer active:scale-[0.98] transition-all hover:bg-gray-50"
-                onClick={() => setSelectedEntry(entry)}
-              >
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-[#F2F4ED] rounded-2xl flex items-center justify-center">
-                      <MoodIcon mood={entry.mood} size={24} active />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Humor Predominante</p>
-                      <h5 className="text-lg font-serif font-bold text-[#1A1A1A]">{entry.mood.charAt(0).toUpperCase() + entry.mood.slice(1)} e Grato</h5>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 bg-gray-100 rounded-lg text-[10px] font-bold text-gray-400">{format(new Date(entry.date), "HH:mm")}</span>
-                    <button className="text-red-300"><Trash2 size={16} /></button>
-                  </div>
-                </div>
-                <p className="text-sm text-gray-500 italic leading-relaxed line-clamp-2">
-                  "{entry.notes}"
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {entry.categories.map(cat => (
-                    <span key={cat} className="px-4 py-1.5 bg-[#F5F5F0] rounded-full text-[10px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-                      <Activity size={12} /> {cat}
+            <h4 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Registros de {format(selectedDate, "d 'de' MMMM", { locale: ptBR })}</h4>
+            {entries.filter(e => isSameDay(new Date(e.date), selectedDate)).length > 0 ? (
+              entries.filter(e => isSameDay(new Date(e.date), selectedDate)).map(entry => (
+                <Card
+                  key={entry.id}
+                  className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
+                  onClick={() => setSelectedEntry(entry)}
+                >
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                      {format(new Date(entry.date), "HH:mm")}
                     </span>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="bg-[#F5F5F0] p-4 rounded-2xl flex items-center gap-3">
-                    <div className="w-8 h-8 bg-white rounded-xl flex items-center justify-center text-blue-500 shadow-sm">
-                      <Droplets size={16} />
-                    </div>
-                    <div>
-                      <p className="text-[8px] font-bold text-gray-400 tracking-widest uppercase">Hidratação</p>
-                      <p className="text-xs font-bold text-gray-700">{entry.hydration_ml / 1000} Litros</p>
-                    </div>
-                  </div>
-                  <div className="bg-[#F5F5F0] p-4 rounded-2xl flex items-center gap-3">
-                    <div className="w-8 h-8 bg-white rounded-xl flex items-center justify-center text-purple-500 shadow-sm">
-                      <Moon size={16} />
-                    </div>
-                    <div>
-                      <p className="text-[8px] font-bold text-gray-400 tracking-widest uppercase">Sono</p>
-                      <p className="text-xs font-bold text-gray-700">{entry.sleep_hours}h</p>
+                    <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
+                      "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {entry.categories.map(cat => (
+                        <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                          #{cat.toLowerCase()}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              ))
+            ) : (
+              <p className="text-center text-gray-300 py-12 italic border-2 border-dashed border-gray-100 rounded-[32px]">
+                Nenhuma reflexão neste dia.
+              </p>
+            )}
           </section>
         </div>
       )}
@@ -974,23 +953,6 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
                 </div>
               </div>
             )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-blue-50/50 p-4 rounded-2xl space-y-2 border border-blue-100/50">
-                <div className="flex items-center gap-2 text-blue-500">
-                  <Droplets size={16} />
-                  <span className="text-[10px] font-bold tracking-widest uppercase">Hidratação</span>
-                </div>
-                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.hydration_ml / 1000}L</p>
-              </div>
-              <div className="bg-purple-50/50 p-4 rounded-2xl space-y-2 border border-purple-100/50">
-                <div className="flex items-center gap-2 text-purple-500">
-                  <Moon size={16} />
-                  <span className="text-[10px] font-bold tracking-widest uppercase">Sono</span>
-                </div>
-                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.sleep_hours}h</p>
-              </div>
-            </div>
 
             <div className="flex flex-wrap gap-2 pt-4">
               {selectedEntry.categories.map(cat => (
@@ -1179,33 +1141,89 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
   );
 };
 
-const StatisticsScreen = ({ entries, onBack }: { entries: JournalEntry[], onBack: () => void }) => {
-  const chartData = useMemo(() => {
+const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
+  const [period, setPeriod] = useState<'Semana' | 'Mês' | 'Ano'>('Semana');
+
+  const stats = useMemo(() => {
+    const now = new Date();
+    const filteredEntries = entries.filter(e => {
+      const entryDate = new Date(e.date);
+      if (period === 'Semana') return entryDate >= subDays(now, 7);
+      if (period === 'Mês') return entryDate >= subDays(now, 30);
+      if (period === 'Ano') return entryDate >= subDays(now, 365);
+      return true;
+    });
+
+    // Mood data - Grouped by period
     const moodMap = { triste: 1, reflexivo: 2, calmo: 3, feliz: 4, radiante: 5 };
-    return entries.slice(0, 7).reverse().map(e => ({
-      name: format(new Date(e.date), 'EEE', { locale: ptBR }).toUpperCase(),
-      mood: moodMap[e.mood]
-    }));
-  }, [entries]);
+
+    let moodTrend: { name: string, mood: number }[] = [];
+
+    if (period === 'Ano') {
+      // Group by Month
+      const groups: Record<string, { total: number, count: number }> = {};
+      filteredEntries.forEach(e => {
+        const monthKey = format(new Date(e.date), 'MMM', { locale: ptBR }).toUpperCase();
+        if (!groups[monthKey]) groups[monthKey] = { total: 0, count: 0 };
+        groups[monthKey].total += moodMap[e.mood];
+        groups[monthKey].count += 1;
+      });
+      moodTrend = Object.entries(groups).map(([name, data]) => ({
+        name,
+        mood: parseFloat((data.total / data.count).toFixed(1))
+      })).reverse();
+    } else {
+      // Group by Day (for Week and Month)
+      const groups: Record<string, { total: number, count: number }> = {};
+      filteredEntries.forEach(e => {
+        const dayKey = format(new Date(e.date), 'dd/MM');
+        if (!groups[dayKey]) groups[dayKey] = { total: 0, count: 0 };
+        groups[dayKey].total += moodMap[e.mood];
+        groups[dayKey].count += 1;
+      });
+      moodTrend = Object.entries(groups).map(([name, data]) => ({
+        name,
+        mood: parseFloat((data.total / data.count).toFixed(1))
+      })).reverse();
+    }
+
+    // Category distribution
+    const catCounts = filteredEntries.reduce((acc, entry) => {
+      entry.categories.forEach(cat => {
+        acc[cat] = (acc[cat] || 0) + 1;
+      });
+      return acc;
+    }, {} as Record<string, number>);
+
+    const categoryData = Object.entries(catCounts)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    // Summary stats
+    const totalGratitudes = filteredEntries.reduce((acc, e) => acc + e.gratitudes.length, 0);
+    const topCategory = categoryData[0]?.name || 'Nenhuma';
+    const avgGratitudes = filteredEntries.length > 0 ? (totalGratitudes / filteredEntries.length).toFixed(1) : 0;
+
+    return { moodTrend, categoryData, totalGratitudes, topCategory, avgGratitudes, catCounts };
+  }, [entries, period]);
 
   return (
-    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={onBack}
-            className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400 active:scale-95 transition-all"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Estatísticas</h2>
-        </div>
-        <button className="text-gray-400"><Settings size={20} /></button>
+    <div className="pb-40 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex items-center justify-center">
+        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Estatísticas</h2>
       </header>
 
       <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
-        {['Semana', 'Mês', 'Ano'].map(t => (
-          <button key={t} className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", t === 'Semana' ? "bg-white text-[#4B5E40] shadow-sm" : "text-gray-400")}>
+        {(['Semana', 'Mês', 'Ano'] as const).map(t => (
+          <button
+            key={t}
+            onClick={() => setPeriod(t)}
+            className={cn(
+              "flex-1 py-3 rounded-xl text-sm font-bold transition-all",
+              period === t ? "bg-white text-[#4B5E40] shadow-sm" : "text-gray-400"
+            )}
+          >
             {t}
           </button>
         ))}
@@ -1215,7 +1233,7 @@ const StatisticsScreen = ({ entries, onBack }: { entries: JournalEntry[], onBack
         <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tendência de Humor</h3>
         <Card className="h-64 p-4">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData}>
+            <AreaChart data={stats.moodTrend}>
               <defs>
                 <linearGradient id="colorMood" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#4B5E40" stopOpacity={0.3} />
@@ -1233,46 +1251,60 @@ const StatisticsScreen = ({ entries, onBack }: { entries: JournalEntry[], onBack
       </section>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card className="space-y-2">
-          <div className="flex items-center gap-2 text-purple-500">
-            <Moon size={16} />
-            <span className="text-[10px] font-bold tracking-widest uppercase">Sono</span>
+        <Card className="space-y-2 bg-[#F2F4ED] border-none">
+          <div className="flex items-center gap-2 text-[#4B5E40]">
+            <Heart size={16} />
+            <span className="text-[10px] font-bold tracking-widest uppercase">Total</span>
           </div>
-          <p className="text-3xl font-serif font-bold text-[#1A1A1A]">7.2h</p>
-          <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">+15% vs média</p>
+          <p className="text-3xl font-serif font-bold text-[#4B5E40]">{stats.totalGratitudes}</p>
+          <p className="text-[10px] font-bold text-[#4B5E40]/60 uppercase tracking-wider">Gratidões no período</p>
         </Card>
-        <Card className="space-y-2">
-          <div className="flex items-center gap-2 text-blue-500">
-            <Droplets size={16} />
-            <span className="text-[10px] font-bold tracking-widest uppercase">Hidratação</span>
+        <Card className="space-y-2 bg-[#F7F2F9] border-none">
+          <div className="flex items-center gap-2 text-[#7C5A94]">
+            <Activity size={16} />
+            <span className="text-[10px] font-bold tracking-widest uppercase">Média de gratidões</span>
           </div>
-          <p className="text-3xl font-serif font-bold text-[#1A1A1A]">2.1L</p>
-          <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Meta atingida</p>
+          <p className="text-3xl font-serif font-bold text-[#7C5A94]">{stats.avgGratitudes}</p>
+          <p className="text-[10px] font-bold text-[#7C5A94]/60 uppercase tracking-wider">Por registro</p>
         </Card>
       </div>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tags mais comuns</h3>
-        <div className="flex flex-wrap gap-2">
-          {['Gratidão', 'Família', 'Natureza', 'Meditação', 'Trabalho', 'Leitura'].map(tag => (
-            <span key={tag} className={cn("px-6 py-3 rounded-full text-xs font-bold border transition-all", tag === 'Gratidão' ? "bg-purple-50 text-purple-500 border-purple-100" : tag === 'Natureza' ? "bg-emerald-50 text-emerald-500 border-emerald-100" : "bg-gray-50 text-gray-500 border-gray-100")}>
-              {tag}
-            </span>
-          ))}
-        </div>
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Frequência por Categoria</h3>
+        <Card className="p-6">
+          <div className="space-y-4">
+            {stats.categoryData.length > 0 ? stats.categoryData.map((item) => (
+              <div key={item.name} className="space-y-2">
+                <div className="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-gray-400">
+                  <span>{item.name}</span>
+                  <span>{item.count}</span>
+                </div>
+                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(item.count / stats.totalGratitudes) * 100}%` }}
+                    className="h-full bg-[#4B5E40]"
+                  />
+                </div>
+              </div>
+            )) : (
+              <p className="text-center text-gray-400 italic text-sm py-4">Nenhum dado neste período</p>
+            )}
+          </div>
+        </Card>
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Conquistas</h3>
-        <Card className="bg-[#4B5E40] text-white border-none flex items-center gap-6 p-8">
-          <div className="w-16 h-16 bg-white/10 rounded-[24px] flex items-center justify-center text-white">
-            <Activity size={32} />
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-lg font-serif font-bold italic">Consistência em Foco</h4>
-            <p className="text-xs text-white/70 leading-relaxed">Você manteve sua meta de hidratação por 5 dias seguidos. Continue com esse ritmo!</p>
-          </div>
-        </Card>
+        <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Tags em Destaque</h3>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(stats.catCounts).length > 0 ? Object.entries(stats.catCounts).map(([tag, count]) => (
+            <span key={tag} className="px-4 py-2 rounded-full text-[10px] font-bold border border-black/5 bg-[#FAF9F6] text-gray-500 uppercase tracking-wider">
+              #{tag} ({count})
+            </span>
+          )) : (
+            <p className="text-center text-gray-400 italic text-sm w-full py-4">Nenhuma tag utilizada</p>
+          )}
+        </div>
       </section>
     </div>
   );
@@ -1563,12 +1595,7 @@ export default function App() {
               onBack={() => setActiveTab('profile')}
             />
           )}
-          {activeTab === 'stats' && (
-            <StatisticsScreen
-              entries={entries}
-              onBack={() => setActiveTab('home')}
-            />
-          )}
+          {activeTab === 'stats' && <StatisticsScreen entries={entries} />}
           {activeTab === 'categories' && (
             <CategoriesScreen
               categories={categories}
@@ -1583,7 +1610,7 @@ export default function App() {
         </motion.div>
       </AnimatePresence>
 
-      {(activeTab === 'home' || activeTab === 'history' || activeTab === 'register' || activeTab === 'profile' || activeTab === 'categories') && (
+      {(activeTab === 'home' || activeTab === 'history' || activeTab === 'register' || activeTab === 'profile' || activeTab === 'categories' || activeTab === 'stats') && (
         <>
           <Navbar activeTab={activeTab === 'categories' ? '' : activeTab} setActiveTab={setActiveTab} />
           <motion.button
