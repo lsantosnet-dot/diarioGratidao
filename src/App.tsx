@@ -251,12 +251,12 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
           </p>
         </div>
         <div className="flex gap-3">
-          <button className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400">
-            <Bell size={20} />
-          </button>
-          <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm border-2 border-white">
+          <button
+            onClick={() => onNavigate('profile')}
+            className="w-12 h-12 rounded-2xl overflow-hidden shadow-sm border-2 border-white active:scale-95 transition-all"
+          >
             <img src={user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.uid}`} alt="Profile" referrerPolicy="no-referrer" />
-          </div>
+          </button>
         </div>
       </header>
 
@@ -284,7 +284,7 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
         <div className="relative z-10 text-center py-4 px-2">
           {quote ? (
             <>
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 key={quote.text}
@@ -292,7 +292,7 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
               >
                 "{quote.text}"
               </motion.p>
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 key={quote.author}
@@ -386,24 +386,28 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
 
       <section className="space-y-4">
         <h3 className="text-2xl font-serif font-bold text-[#1A1A1A]">Últimas Reflexões</h3>
-        {latestEntry ? (
-          <Card className="bg-[#FAF9F6] border-none">
-            <div className="space-y-4">
-              <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
-                {isSameDay(new Date(latestEntry.date), new Date()) ? 'HOJE' : format(new Date(latestEntry.date), "EEEE, HH:mm", { locale: ptBR })}
-              </span>
-              <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed">
-                "{latestEntry.gratitudes[0] || latestEntry.notes.substring(0, 100) + '...'}"
-              </p>
-              <div className="flex gap-2">
-                {latestEntry.categories.map(cat => (
-                  <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
-                    #{cat.toLowerCase()}
+        {entries.length > 0 ? (
+          <div className="space-y-4">
+            {entries.slice(0, 3).map((entry) => (
+              <Card key={entry.id} className="bg-[#FAF9F6] border-none">
+                <div className="space-y-4">
+                  <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                    {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
                   </span>
-                ))}
-              </div>
-            </div>
-          </Card>
+                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed">
+                    "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {entry.categories.map(cat => (
+                      <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                        #{cat.toLowerCase()}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
         ) : (
           <p className="text-center text-gray-400 py-8 italic">Nenhuma reflexão ainda. Comece hoje!</p>
         )}
@@ -829,7 +833,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.6 • Feito com intenção</p>
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.7 • Feito com intenção</p>
       </div>
     </div>
   );
