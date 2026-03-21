@@ -1,0 +1,7 @@
+{
+  "firestoreManager.databaseId": "ai-studio-a581c5a5-b368-465a-8826-dc150251d7b7",
+  "firestoreManager.projectId": "gen-lang-client-0243362434",
+  "firebase.projects": {
+    "default": "gen-lang-client-0243362434"
+  }
+}

@@ -329,7 +329,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
                 key={quote.author}
                 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase"
               >
-                â€” {quote.author}
+                Autor: {quote.author}
               </motion.p>
             </>
           ) : (
@@ -453,20 +453,117 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
   );
 };
 
-const CategoriesScreen = ({ onBack }: { onBack: () => void }) => (
-  <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto text-center">
-    <header className="flex items-center gap-4">
-      <button onClick={onBack} className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400 active:scale-95 transition-all">
-        <ArrowLeft size={20} />
-      </button>
-      <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Categorias</h2>
-    </header>
-    <div className="py-20 space-y-4 opacity-50">
-      <Heart size={48} className="mx-auto text-[#4B5E40]" />
-      <p className="font-serif italic text-gray-500">Em breve: Gerencie suas categorias personalizadas aqui.</p>
+const CategoriesScreen = ({ categories, onAdd, onDelete, onBack }: {
+  categories: Category[],
+  onAdd: (name: string) => void,
+  onDelete: (category: Category) => void,
+  onBack: () => void
+}) => {
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState<Category | null>(null);
+
+  const handleAdd = () => {
+    if (newCategoryName.trim()) {
+      onAdd(newCategoryName.trim());
+      setNewCategoryName('');
+    }
+  };
+
+  return (
+    <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
+      <header className="flex items-center justify-center">
+        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Categorias</h2>
+      </header>
+
+      <section className="space-y-4">
+        <h3 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Nova Categoria</h3>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Ex: Viagens, Livros..."
+            className="flex-1 px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none italic text-gray-600"
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && handleAdd()}
+          />
+          <button
+            onClick={handleAdd}
+            disabled={!newCategoryName.trim()}
+            className="p-4 bg-[#4B5E40] text-white rounded-2xl shadow-sm active:scale-95 transition-all disabled:opacity-50"
+          >
+            <Plus size={24} />
+          </button>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase">Categorias Existentes</h3>
+        {categories.length > 0 ? (
+          <div className="grid grid-cols-1 gap-3">
+            {categories.map((cat) => (
+              <Card key={cat.id || cat.name} className="flex items-center justify-between p-4 bg-white">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-[#F5F5F0] rounded-xl flex items-center justify-center text-[#4B5E40]">
+                    <Heart size={20} />
+                  </div>
+                  <span className="font-serif font-bold text-gray-700">{cat.name}</span>
+                </div>
+                <button
+                  onClick={() => setIsConfirmingDelete(cat)}
+                  className="p-2 text-red-300 hover:text-red-500 transition-colors"
+                >
+                  <Trash2 size={20} />
+                </button>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <p className="text-center text-gray-400 py-8 italic">Nenhuma categoria criada.</p>
+        )}
+      </section>
+
+      <AnimatePresence>
+        {isConfirmingDelete && (
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-[40px] p-8 w-full max-w-sm shadow-2xl space-y-6"
+            >
+              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
+                <Trash2 size={32} />
+              </div>
+              <div className="text-center space-y-2">
+                <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Excluir Categoria?</h3>
+                <p className="text-sm text-gray-500 leading-relaxed">
+                  Esta categoria será removida de <strong>todos</strong> os seus registros de gratidão. Esta ação não pode ser desfeita.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    onDelete(isConfirmingDelete);
+                    setIsConfirmingDelete(null);
+                  }}
+                  className="w-full py-4 bg-red-500 text-white rounded-2xl font-bold shadow-xl shadow-red-200 active:scale-95 transition-all"
+                >
+                  Sim, tenho certeza
+                </button>
+                <button
+                  onClick={() => setIsConfirmingDelete(null)}
+                  className="w-full py-4 bg-gray-50 text-gray-500 rounded-2xl font-bold active:scale-95 transition-all"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
-  </div>
-);
+  );
+};
 
 const NotificationsScreen = ({ onBack }: { onBack: () => void }) => (
   <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto text-center">
@@ -484,14 +581,17 @@ const NotificationsScreen = ({ onBack }: { onBack: () => void }) => (
 );
 
 
-const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => void }) => {
+const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
+  categories: Category[],
+  onSave: (entry: Partial<JournalEntry>) => void,
+  onNavigate: (tab: string) => void
+}) => {
   const [mood, setMood] = useState<Mood>('calmo');
   const [gratitudes, setGratitudes] = useState(['', '', '']);
   const [notes, setNotes] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(['Família']);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   const moods: Mood[] = ['triste', 'reflexivo', 'calmo', 'feliz', 'radiante'];
-  const categories = ['Família', 'Trabalho', 'SaÃºde', 'Natureza'];
 
   const handleSave = () => {
     onSave({
@@ -507,14 +607,10 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
 
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
-      <header className="flex justify-between items-center">
-        <div className="w-10 h-10 rounded-full overflow-hidden">
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mariana" alt="User" />
-        </div>
+      <header className="flex justify-center items-center">
         <h2 className="text-xl font-serif font-bold text-[#1A1A1A]">
-          {format(new Date(), "EEEE, d 'DE' MMMM", { locale: ptBR })}
+          {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
         </h2>
-        <button className="text-gray-400"><Bell size={20} /></button>
       </header>
 
       <section className="space-y-6">
@@ -545,7 +641,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
             <input
               key={i}
               type="text"
-              placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por Ãºltimo..."}
+              placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por último..."}
               className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none italic text-gray-600"
               value={g}
               onChange={(e) => {
@@ -561,27 +657,30 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
       <section className="space-y-4">
         <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Categorias</h3>
         <div className="flex flex-wrap gap-2">
-          {categories.map(cat => (
+          {dynamicCategories.map(cat => (
             <button
-              key={cat}
+              key={cat.id || cat.name}
               onClick={() => {
-                if (selectedCategories.includes(cat)) {
-                  setSelectedCategories(selectedCategories.filter(c => c !== cat));
+                if (selectedCategories.includes(cat.name)) {
+                  setSelectedCategories(selectedCategories.filter(c => c !== cat.name));
                 } else {
-                  setSelectedCategories([...selectedCategories, cat]);
+                  setSelectedCategories([...selectedCategories, cat.name]);
                 }
               }}
               className={cn(
                 "px-4 py-2 rounded-full text-xs font-bold transition-all border",
-                selectedCategories.includes(cat)
+                selectedCategories.includes(cat.name)
                   ? "bg-[#4B5E40] text-white border-[#4B5E40]"
                   : "bg-[#F5F5F0] text-gray-500 border-transparent"
               )}
             >
-              {cat} {selectedCategories.includes(cat) && <Check size={12} className="inline ml-1" />}
+              {cat.name} {selectedCategories.includes(cat.name) && <Check size={12} className="inline ml-1" />}
             </button>
           ))}
-          <button className="w-10 h-10 rounded-full bg-white border border-dashed border-gray-300 flex items-center justify-center text-gray-400">
+          <button
+            onClick={() => onNavigate('categories')}
+            className="w-10 h-10 rounded-full bg-white border border-dashed border-gray-300 flex items-center justify-center text-gray-400 active:scale-95 transition-all"
+          >
             <Plus size={20} />
           </button>
         </div>
@@ -590,7 +689,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
       <section className="space-y-4">
         <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Notas livres</h3>
         <textarea
-          placeholder="O que mais estÃ¡ em sua mente hoje?"
+          placeholder="O que mais está em sua mente hoje?"
           className="w-full h-40 px-6 py-6 bg-[#F5F5F0] rounded-[32px] border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none resize-none text-gray-600"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
@@ -602,16 +701,22 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
   );
 };
 
-const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
+const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categories: Category[] }) => {
   const [view, setView] = useState<'lista' | 'calendario'>('lista');
   const [search, setSearch] = useState('');
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
+  const [selectedCategoryFilters, setSelectedCategoryFilters] = useState<string[]>([]);
 
-  const filteredEntries = entries.filter(e =>
-    e.notes.toLowerCase().includes(search.toLowerCase()) ||
-    e.gratitudes.some(g => g.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filteredEntries = entries.filter(e => {
+    const matchesSearch = e.notes.toLowerCase().includes(search.toLowerCase()) ||
+      e.gratitudes.some(g => g.toLowerCase().includes(search.toLowerCase()));
+
+    const matchesCategories = selectedCategoryFilters.length === 0 ||
+      e.categories.some(cat => selectedCategoryFilters.includes(cat));
+
+    return matchesSearch && matchesCategories;
+  });
 
   const monthDays = useMemo(() => {
     const start = startOfWeek(startOfMonth(currentMonth));
@@ -621,13 +726,9 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
 
   return (
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
-      <header className="flex justify-between items-center">
-        <div className="w-10 h-10 rounded-full overflow-hidden">
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=mariana" alt="User" />
-        </div>
-        <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Histórico</h2>
-        <button className="text-gray-400"><Bell size={20} /></button>
-      </header>
+      <header className="flex justify-center items-center">
+      <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Histórico</h2>
+    </header>
 
       <div className="bg-[#F5F5F0] p-1.5 rounded-2xl flex">
         <button
@@ -650,7 +751,7 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
               type="text"
-              placeholder="Buscar nas memÃ³rias..."
+              placeholder="Buscar nas memórias..."
               className="w-full pl-12 pr-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 outline-none"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -658,9 +759,35 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-            {['Todos', 'Gratidão', 'Paz', 'Alegria'].map(filter => (
-              <button key={filter} className={cn("px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all", filter === 'Todos' ? "bg-[#4B5E40] text-white border-[#4B5E40]" : "bg-[#F5F5F0] text-gray-500 border-transparent")}>
-                {filter}
+            <button
+              onClick={() => setSelectedCategoryFilters([])}
+              className={cn(
+                "px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all",
+                selectedCategoryFilters.length === 0
+                  ? "bg-[#4B5E40] text-white border-[#4B5E40]"
+                  : "bg-[#F5F5F0] text-gray-500 border-transparent"
+              )}
+            >
+              Todos
+            </button>
+            {categories.map(cat => (
+              <button
+                key={cat.id || cat.name}
+                onClick={() => {
+                  if (selectedCategoryFilters.includes(cat.name)) {
+                    setSelectedCategoryFilters(selectedCategoryFilters.filter(c => c !== cat.name));
+                  } else {
+                    setSelectedCategoryFilters([...selectedCategoryFilters, cat.name]);
+                  }
+                }}
+                className={cn(
+                  "px-6 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all",
+                  selectedCategoryFilters.includes(cat.name)
+                    ? "bg-[#4B5E40] text-white border-[#4B5E40]"
+                    : "bg-[#F5F5F0] text-gray-500 border-transparent"
+                )}
+              >
+                {cat.name}
               </button>
             ))}
           </div>
@@ -670,46 +797,24 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
               <div key={entry.id} className="relative pl-10">
                 <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-white border-4 border-[#4B5E40] z-10 shadow-sm" />
                 <Card
-                  className="space-y-4 cursor-pointer active:scale-[0.98] transition-all hover:bg-gray-50"
+                  key={entry.id}
+                  className="bg-[#FAF9F6] border-none cursor-pointer active:scale-[0.98] transition-all hover:bg-[#F5F5F0]"
                   onClick={() => setSelectedEntry(entry)}
                 >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">{format(new Date(entry.date), "d 'de' MMMM", { locale: ptBR })}</h4>
-                      <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">{format(new Date(entry.date), "EEEE", { locale: ptBR })}</p>
-                    </div>
-                    <div className="px-3 py-1 bg-[#F2F4ED] rounded-lg flex items-center gap-2">
-                      <MoodIcon mood={entry.mood} size={14} active />
-                      <span className="text-[10px] font-bold text-[#4B5E40] uppercase tracking-wider">{entry.mood}</span>
-                    </div>
-                  </div>
-                  <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
-                    "{entry.gratitudes[0] || entry.notes.substring(0, 100)}"
-                  </p>
-                  <p className="text-sm text-gray-500 leading-relaxed line-clamp-1">
-                    {entry.notes.substring(0, 120)}...
-                  </p>
-                  <div className="flex gap-4 pt-2">
-                    <div className="flex items-center gap-1.5 text-blue-500">
-                      <Droplets size={14} />
-                      <span className="text-[10px] font-bold tracking-wider">{entry.hydration_ml / 1000}L / 3L</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-purple-500">
-                      <Moon size={14} />
-                      <span className="text-[10px] font-bold tracking-wider">{entry.sleep_hours}h 00m</span>
-                    </div>
-                  </div>
-                  <div className="flex justify-between items-center pt-2 border-t border-black/5">
-                    <div className="flex -space-x-2">
-                      {entry.categories.slice(0, 2).map(cat => (
-                        <div key={cat} className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm flex items-center justify-center text-xs">
-                          {cat[0]}
-                        </div>
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+                      {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
+                    </span>
+                    <p className="text-lg font-serif italic text-[#1A1A1A] leading-relaxed line-clamp-2">
+                      "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {entry.categories.map(cat => (
+                        <span key={cat} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-gray-400 tracking-wider uppercase border border-black/5">
+                          #{cat.toLowerCase()}
+                        </span>
                       ))}
                     </div>
-                    <button className="text-[10px] font-bold text-gray-400 tracking-widest uppercase flex items-center gap-1">
-                      Ver mais <ChevronRight size={12} />
-                    </button>
                   </div>
                 </Card>
               </div>
@@ -1179,6 +1284,7 @@ export default function App() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [activeTab, setActiveTab] = useState('home');
   const [loading, setLoading] = useState(true);
 
@@ -1253,6 +1359,27 @@ export default function App() {
             setProfile(prev => prev ? { ...prev, streak: correctStreak } : null);
           }
         }, (err) => handleFirestoreError(err, OperationType.LIST, 'entries'));
+
+        // Listen for categories
+        const categoriesQuery = query(
+          collection(db, 'users', u.uid, 'categories'),
+          orderBy('createdAt', 'asc')
+        );
+        onSnapshot(categoriesQuery, async (snap) => {
+          const cats = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Category));
+          if (cats.length === 0) {
+            const defaults = ['Família', 'Trabalho', 'Saúde', 'Natureza'];
+            for (const name of defaults) {
+              await addDoc(collection(db, 'users', u.uid, 'categories'), {
+                uid: u.uid,
+                name,
+                icon: 'Heart',
+                createdAt: new Date().toISOString()
+              });
+            }
+          }
+          setCategories(cats);
+        }, (err) => handleFirestoreError(err, OperationType.LIST, 'categories'));
       }
       setLoading(false);
     });
@@ -1348,6 +1475,43 @@ export default function App() {
     }
   };
 
+  const handleCreateCategory = async (name: string) => {
+    if (!user) return;
+    try {
+      const categoriesRef = collection(db, 'users', user.uid, 'categories');
+      await addDoc(categoriesRef, {
+        uid: user.uid,
+        name,
+        icon: 'Heart',
+        createdAt: new Date().toISOString()
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'categories');
+    }
+  };
+
+  const handleDeleteCategory = async (category: Category) => {
+    if (!user || !category.id) return;
+    try {
+      // 1. Delete category document
+      const categoryRef = doc(db, 'users', user.uid, 'categories', category.id);
+      await deleteDoc(categoryRef);
+
+      // 2. Remove category from all entries
+      const entriesRef = collection(db, 'users', user.uid, 'entries');
+      const q = query(entriesRef, where('categories', 'array-contains', category.name));
+      const querySnapshot = await getDocs(q);
+
+      for (const entryDoc of querySnapshot.docs) {
+        const entryData = entryDoc.data() as JournalEntry;
+        const updatedCategories = entryData.categories.filter(c => c !== category.name);
+        await updateDoc(entryDoc.ref, { categories: updatedCategories });
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, 'categories');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FDFDFB] flex items-center justify-center">
@@ -1382,8 +1546,8 @@ export default function App() {
               onNavigate={setActiveTab}
             />
           )}
-          {activeTab === 'history' && <HistoryScreen entries={entries} />}
-          {activeTab === 'register' && <RegisterScreen onSave={handleSaveEntry} />}
+          {activeTab === 'history' && <HistoryScreen entries={entries} categories={categories} />}
+          {activeTab === 'register' && <RegisterScreen categories={categories} onSave={handleSaveEntry} onNavigate={setActiveTab} />}
           {activeTab === 'profile' && (
             <ProfileScreen
               user={user}
@@ -1406,7 +1570,12 @@ export default function App() {
             />
           )}
           {activeTab === 'categories' && (
-            <CategoriesScreen onBack={() => setActiveTab('profile')} />
+            <CategoriesScreen
+              categories={categories}
+              onAdd={handleCreateCategory}
+              onDelete={handleDeleteCategory}
+              onBack={() => setActiveTab('profile')}
+            />
           )}
           {activeTab === 'notifications' && (
             <NotificationsScreen onBack={() => setActiveTab('profile')} />
@@ -1414,9 +1583,9 @@ export default function App() {
         </motion.div>
       </AnimatePresence>
 
-      {(activeTab === 'home' || activeTab === 'history' || activeTab === 'register' || activeTab === 'profile') && (
+      {(activeTab === 'home' || activeTab === 'history' || activeTab === 'register' || activeTab === 'profile' || activeTab === 'categories') && (
         <>
-          <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <Navbar activeTab={activeTab === 'categories' ? '' : activeTab} setActiveTab={setActiveTab} />
           <motion.button
             initial={{ scale: 0, opacity: 0 }}
             animate={{
