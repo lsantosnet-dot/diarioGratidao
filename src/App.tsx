@@ -261,14 +261,20 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
       </header>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card className="bg-[#F2F4ED] border-none flex flex-col items-center text-center">
+        <Card
+          onClick={() => onNavigate('history')}
+          className="bg-[#F2F4ED] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
+        >
           <div className="w-10 h-10 bg-[#4B5E40]/10 rounded-full flex items-center justify-center text-[#4B5E40] mb-2">
             <Activity size={20} />
           </div>
           <span className="text-2xl font-serif font-bold text-[#4B5E40]">{profile?.streak || 0} dias</span>
           <span className="text-[10px] font-bold text-[#4B5E40]/60 tracking-wider uppercase">Seguidos</span>
         </Card>
-        <Card className="bg-[#F7F2F9] border-none flex flex-col items-center text-center">
+        <Card
+          onClick={() => onNavigate('stats')}
+          className="bg-[#F7F2F9] border-none flex flex-col items-center text-center cursor-pointer active:scale-95 transition-all"
+        >
           <div className="w-10 h-10 bg-[#7C5A94]/10 rounded-full flex items-center justify-center text-[#7C5A94] mb-2">
             <CalendarIcon size={20} />
           </div>
@@ -326,63 +332,6 @@ const HomeScreen = ({ user, profile, entries, onAddHydration, onAddSleep, onNavi
         </div>
       </Card>
 
-      <div className="space-y-4">
-        <Card className="flex flex-col gap-4">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-50 text-blue-500 rounded-xl">
-                <Droplets size={20} />
-              </div>
-              <h4 className="font-serif font-bold text-lg">Hidratação</h4>
-            </div>
-            <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Meta: {profile?.hydrationGoal || 2.4}L</span>
-          </div>
-          <div className="space-y-2">
-            <div className="flex justify-between text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-              <span>{(todayEntry?.hydration_ml || 0) / 1000}L atingidos</span>
-              <span>{Math.min(100, Math.round(((todayEntry?.hydration_ml || 0) / 1000 / (profile?.hydrationGoal || 2.4)) * 100))}%</span>
-            </div>
-            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min(100, ((todayEntry?.hydration_ml || 0) / 1000 / (profile?.hydrationGoal || 2.4)) * 100)}%` }}
-                className="h-full bg-blue-500 rounded-full"
-              />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={() => onAddHydration(250)}
-              className="py-3 bg-gray-50 rounded-2xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-all"
-            >
-              +250ml
-            </button>
-            <button
-              onClick={() => onAddHydration(500)}
-              className="py-3 bg-gray-50 rounded-2xl text-xs font-bold text-gray-600 hover:bg-gray-100 transition-all"
-            >
-              +500ml
-            </button>
-          </div>
-        </Card>
-
-        <Card className="flex flex-col gap-4">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-purple-50 text-purple-500 rounded-xl">
-                <Moon size={20} />
-              </div>
-              <h4 className="font-serif font-bold text-lg">Sono</h4>
-            </div>
-            <button className="text-gray-300"><Settings size={16} /></button>
-          </div>
-          <div>
-            <span className="text-3xl font-serif font-bold text-[#1A1A1A]">{todayEntry?.sleep_hours || 0}h 00m</span>
-            <p className="text-[10px] font-bold text-gray-400 tracking-wider uppercase mt-1">Qualidade do sono: Restauradora</p>
-          </div>
-          <Button variant="outline" className="w-full py-3 text-xs">Atualizar Registro</Button>
-        </Card>
-      </div>
 
       <section className="space-y-4">
         <h3 className="text-2xl font-serif font-bold text-[#1A1A1A]">Últimas Reflexões</h3>
@@ -833,7 +782,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.7 • Feito com intenção</p>
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.8 • Feito com intenção</p>
       </div>
     </div>
   );
@@ -919,7 +868,7 @@ const GoalsScreen = ({ profile, onUpdateGoals, onBack }: { profile: UserProfile 
   );
 };
 
-const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
+const StatisticsScreen = ({ entries, onBack }: { entries: JournalEntry[], onBack: () => void }) => {
   const chartData = useMemo(() => {
     const moodMap = { triste: 1, reflexivo: 2, calmo: 3, feliz: 4, radiante: 5 };
     return entries.slice(0, 7).reverse().map(e => ({
@@ -932,7 +881,10 @@ const StatisticsScreen = ({ entries }: { entries: JournalEntry[] }) => {
     <div className="pb-32 pt-8 px-6 space-y-8 max-w-md mx-auto">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400">
+          <button
+            onClick={onBack}
+            className="p-3 bg-white rounded-2xl shadow-sm border border-black/5 text-gray-400 active:scale-95 transition-all"
+          >
             <ArrowLeft size={20} />
           </button>
           <h2 className="text-2xl font-serif font-bold text-[#1A1A1A]">Minhas Estatísticas</h2>
@@ -1243,7 +1195,12 @@ export default function App() {
               onBack={() => setActiveTab('profile')}
             />
           )}
-          {activeTab === 'stats' && <StatisticsScreen entries={entries} />}
+          {activeTab === 'stats' && (
+            <StatisticsScreen
+              entries={entries}
+              onBack={() => setActiveTab('home')}
+            />
+          )}
         </motion.div>
       </AnimatePresence>
 
