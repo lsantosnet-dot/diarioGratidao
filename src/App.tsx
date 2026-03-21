@@ -1424,7 +1424,7 @@ export default function App() {
               opacity: activeTab === 'register' ? 0 : 1
             }}
             onClick={() => setActiveTab('register')}
-            className="fixed bottom-32 right-6 w-16 h-16 bg-[#4B5E40] rounded-full shadow-2xl z-50 flex items-center justify-center text-white active:scale-95 transition-all shadow-[#4B5E40]/40"
+            className="fixed bottom-32 right-6 w-16 h-16 bg-[#7C5A94] rounded-full shadow-2xl z-50 flex items-center justify-center text-white active:scale-95 transition-all shadow-[#7C5A94]/40"
           >
             <Plus size={32} />
           </motion.button>
