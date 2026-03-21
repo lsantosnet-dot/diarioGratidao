@@ -127,24 +127,22 @@ const Navbar = ({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: 
   const tabs = [
     { id: 'home', icon: Home, label: 'INÍCIO' },
     { id: 'history', icon: History, label: 'HISTÓRICO' },
-    { id: 'register', icon: PlusCircle, label: 'REGISTRAR', special: true },
     { id: 'profile', icon: User, label: 'PERFIL' }
   ];
 
   return (
-    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-white/80 backdrop-blur-xl border border-black/5 rounded-[40px] px-4 py-3 shadow-2xl z-50 flex justify-between items-center">
+    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[80%] max-w-[320px] bg-white/80 backdrop-blur-xl border border-black/5 rounded-[40px] px-6 py-3 shadow-2xl z-50 flex justify-around items-center">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           onClick={() => setActiveTab(tab.id)}
           className={cn(
-            "flex flex-col items-center gap-1 transition-all",
-            tab.special ? "bg-[#4B5E40] p-4 rounded-full -mt-12 shadow-lg text-white" : "px-4",
-            activeTab === tab.id && !tab.special ? "text-[#4B5E40]" : "text-gray-400"
+            "flex flex-col items-center gap-1 transition-all px-2",
+            activeTab === tab.id ? "text-[#4B5E40]" : "text-gray-400"
           )}
         >
-          <tab.icon size={tab.special ? 28 : 24} strokeWidth={activeTab === tab.id ? 2.5 : 2} />
-          {!tab.special && <span className="text-[10px] font-bold tracking-wider">{tab.label}</span>}
+          <tab.icon size={24} strokeWidth={activeTab === tab.id ? 2.5 : 2} />
+          <span className="text-[10px] font-bold tracking-wider">{tab.label}</span>
         </button>
       ))}
     </nav>
@@ -256,7 +254,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
       } catch (error) {
         console.error("Erro ao buscar citação:", error);
         setQuote({
-          text: "A gratidão transforma o que temos em suficiente.",
+          text: "A gratidÃ£o transforma o que temos em suficiente.",
           author: "Melody Beattie"
         });
       }
@@ -331,7 +329,7 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
                 key={quote.author}
                 className="text-[10px] font-bold text-gray-400 tracking-[0.3em] uppercase"
               >
-                — {quote.author}
+                â€” {quote.author}
               </motion.p>
             </>
           ) : (
@@ -440,22 +438,6 @@ const HomeScreen = ({ user, profile, entries, onNavigate }: {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-blue-50/50 p-4 rounded-2xl space-y-2 border border-blue-100/50">
-                <div className="flex items-center gap-2 text-blue-500">
-                  <Droplets size={16} />
-                  <span className="text-[10px] font-bold tracking-widest uppercase">Hidratação</span>
-                </div>
-                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.hydration_ml / 1000}L</p>
-              </div>
-              <div className="bg-purple-50/50 p-4 rounded-2xl space-y-2 border border-purple-100/50">
-                <div className="flex items-center gap-2 text-purple-500">
-                  <Moon size={16} />
-                  <span className="text-[10px] font-bold tracking-widest uppercase">Sono</span>
-                </div>
-                <p className="text-2xl font-serif font-bold text-[#1A1A1A]">{selectedEntry.sleep_hours}h</p>
-              </div>
-            </div>
 
             <div className="flex flex-wrap gap-2 pt-4">
               {selectedEntry.categories.map(cat => (
@@ -509,7 +491,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['Família']);
 
   const moods: Mood[] = ['triste', 'reflexivo', 'calmo', 'feliz', 'radiante'];
-  const categories = ['Família', 'Trabalho', 'Saúde', 'Natureza'];
+  const categories = ['Família', 'Trabalho', 'SaÃºde', 'Natureza'];
 
   const handleSave = () => {
     onSave({
@@ -563,7 +545,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
             <input
               key={i}
               type="text"
-              placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por último..."}
+              placeholder={i === 0 ? "1. Escreva aqui..." : i === 1 ? "2. E mais uma coisa..." : "3. Por Ãºltimo..."}
               className="w-full px-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none italic text-gray-600"
               value={g}
               onChange={(e) => {
@@ -608,7 +590,7 @@ const RegisterScreen = ({ onSave }: { onSave: (entry: Partial<JournalEntry>) => 
       <section className="space-y-4">
         <h3 className="text-xl font-serif font-bold text-[#1A1A1A]">Notas livres</h3>
         <textarea
-          placeholder="O que mais está em sua mente hoje?"
+          placeholder="O que mais estÃ¡ em sua mente hoje?"
           className="w-full h-40 px-6 py-6 bg-[#F5F5F0] rounded-[32px] border-none focus:ring-2 focus:ring-[#4B5E40]/20 transition-all outline-none resize-none text-gray-600"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
@@ -668,7 +650,7 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
             <input
               type="text"
-              placeholder="Buscar nas memórias..."
+              placeholder="Buscar nas memÃ³rias..."
               className="w-full pl-12 pr-6 py-4 bg-[#F5F5F0] rounded-2xl border-none focus:ring-2 focus:ring-[#4B5E40]/20 outline-none"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -687,7 +669,7 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
             {filteredEntries.map((entry, i) => (
               <div key={entry.id} className="relative pl-10">
                 <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-white border-4 border-[#4B5E40] z-10 shadow-sm" />
-                <Card 
+                <Card
                   className="space-y-4 cursor-pointer active:scale-[0.98] transition-all hover:bg-gray-50"
                   onClick={() => setSelectedEntry(entry)}
                 >
@@ -752,8 +734,8 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
               const isToday = isSameDay(day, new Date());
 
               return (
-                <div 
-                  key={i} 
+                <div
+                  key={i}
                   className="aspect-square flex flex-col items-center justify-center relative cursor-pointer"
                   onClick={() => entry && setSelectedEntry(entry)}
                 >
@@ -784,8 +766,8 @@ const HistoryScreen = ({ entries }: { entries: JournalEntry[] }) => {
           <section className="space-y-4">
             <h4 className="text-xl font-serif font-bold text-[#1A1A1A]">Registros do dia</h4>
             {entries.filter(e => isSameDay(new Date(e.date), currentMonth)).map(entry => (
-              <Card 
-                key={entry.id} 
+              <Card
+                key={entry.id}
                 className="space-y-4 cursor-pointer active:scale-[0.98] transition-all hover:bg-gray-50"
                 onClick={() => setSelectedEntry(entry)}
               >
@@ -953,7 +935,6 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
         </div>
         <div>
           <h3 className="text-3xl font-serif font-bold text-[#1A1A1A]">{profile?.displayName || user.displayName || 'Usuário'}</h3>
-          <p className="text-xs text-gray-400 tracking-wider uppercase mt-1">Jornalismo Diário • Membro desde 2023</p>
         </div>
       </div>
 
@@ -1007,7 +988,7 @@ const ProfileScreen = ({ user, profile, onLogout, onNavigate }: {
       </button>
 
       <div className="text-center space-y-1 pt-4">
-        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.10 • Feito com intenção</p>
+        <p className="text-[8px] font-bold text-gray-300 tracking-[0.3em] uppercase">Versão 1.0.12 - Feito com intenção</p>
       </div>
     </div>
   );
@@ -1434,7 +1415,20 @@ export default function App() {
       </AnimatePresence>
 
       {(activeTab === 'home' || activeTab === 'history' || activeTab === 'register' || activeTab === 'profile') && (
-        <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <>
+          <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+          <motion.button
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{
+              scale: activeTab === 'register' ? 0 : 1,
+              opacity: activeTab === 'register' ? 0 : 1
+            }}
+            onClick={() => setActiveTab('register')}
+            className="fixed bottom-32 right-6 w-16 h-16 bg-[#4B5E40] rounded-full shadow-2xl z-50 flex items-center justify-center text-white active:scale-95 transition-all shadow-[#4B5E40]/40"
+          >
+            <Plus size={32} />
+          </motion.button>
+        </>
       )}
     </div>
   );
