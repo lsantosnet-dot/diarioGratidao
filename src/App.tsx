@@ -701,13 +701,18 @@ const RegisterScreen = ({ categories: dynamicCategories, onSave, onNavigate }: {
   );
 };
 
-const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categories: Category[] }) => {
+const HistoryScreen = ({ entries, categories, onDelete }: { 
+  entries: JournalEntry[], 
+  categories: Category[],
+  onDelete: (id: string) => void
+}) => {
   const [view, setView] = useState<'lista' | 'calendario'>('lista');
   const [search, setSearch] = useState('');
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
   const [selectedCategoryFilters, setSelectedCategoryFilters] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [entryToDelete, setEntryToDelete] = useState<JournalEntry | null>(null);
 
   const filteredEntries = entries.filter(e => {
     const matchesSearch = e.notes.toLowerCase().includes(search.toLowerCase()) ||
@@ -803,9 +808,20 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
                   onClick={() => setSelectedEntry(entry)}
                 >
                   <div className="space-y-4">
-                    <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
-                      {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
-                    </span>
+                    <div className="flex justify-between items-start">
+                      <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
+                        {isSameDay(new Date(entry.date), new Date()) ? 'HOJE' : format(new Date(entry.date), "EEEE, HH:mm", { locale: ptBR })}
+                      </span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEntryToDelete(entry);
+                        }}
+                        className="p-1 text-[var(--text-faint)] hover:text-red-400 transition-colors"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                     <p className="text-lg font-serif italic text-[var(--text-primary)] leading-relaxed line-clamp-2">
                       "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
                     </p>
@@ -881,9 +897,20 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
                   onClick={() => setSelectedEntry(entry)}
                 >
                   <div className="space-y-4">
-                    <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
-                      {format(new Date(entry.date), "HH:mm")}
-                    </span>
+                    <div className="flex justify-between items-start">
+                      <span className="text-[10px] font-bold text-[var(--text-muted)] tracking-widest uppercase">
+                        {format(new Date(entry.date), "HH:mm")}
+                      </span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setEntryToDelete(entry);
+                        }}
+                        className="p-1 text-[var(--text-faint)] hover:text-red-400 transition-colors"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                     <p className="text-lg font-serif italic text-[var(--text-primary)] leading-relaxed line-clamp-2">
                       "{entry.gratitudes[0] || entry.notes.substring(0, 100) + '...'}"
                     </p>
@@ -905,6 +932,48 @@ const HistoryScreen = ({ entries, categories }: { entries: JournalEntry[], categ
           </section>
         </div>
       )}
+
+      <AnimatePresence>
+        {entryToDelete && (
+          <div className="fixed inset-0 bg-[var(--overlay-bg)] backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-[var(--modal-bg)] rounded-[40px] p-8 w-full max-w-sm shadow-2xl space-y-6"
+            >
+              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto">
+                <Trash2 size={32} />
+              </div>
+              <div className="text-center space-y-2">
+                <h3 className="text-xl font-serif font-bold text-[var(--text-primary)]">Excluir Registro?</h3>
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                  Esta ação excluirá permanentemente sua memória de gratidão. Não é possível desfazer.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    if (entryToDelete.id) {
+                      onDelete(entryToDelete.id);
+                    }
+                    setEntryToDelete(null);
+                  }}
+                  className="w-full py-4 bg-red-500 text-white rounded-2xl font-bold shadow-xl shadow-red-200 active:scale-95 transition-all"
+                >
+                  Confirmar Exclusão
+                </button>
+                <button
+                  onClick={() => setEntryToDelete(null)}
+                  className="w-full py-4 bg-[var(--bg-secondary)] text-[var(--text-secondary)] rounded-2xl font-bold active:scale-95 transition-all"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <BottomSheet
         isOpen={!!selectedEntry}
@@ -1544,6 +1613,32 @@ export default function App() {
     }
   };
 
+  const handleDeleteEntry = async (entryId: string) => {
+    if (!user) return;
+    try {
+      const entryRef = doc(db, 'users', user.uid, 'entries', entryId);
+      const entrySnap = await getDoc(entryRef);
+
+      if (entrySnap.exists()) {
+        const entryData = entrySnap.data() as JournalEntry;
+        const totalGratitudesInEntry = entryData.gratitudes.length;
+
+        // 1. Delete the entry document
+        await deleteDoc(entryRef);
+
+        // 2. Update user profile (total gratitudes)
+        const profileRef = doc(db, 'users', user.uid);
+        const newTotal = Math.max(0, (profile?.totalGratitudes || 0) - totalGratitudesInEntry);
+        await updateDoc(profileRef, { totalGratitudes: newTotal });
+        setProfile(prev => prev ? { ...prev, totalGratitudes: newTotal } : null);
+
+        // Streak will be auto-corrected by the onSnapshot listener in useEffect
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, 'entries');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
@@ -1578,7 +1673,7 @@ export default function App() {
               onNavigate={setActiveTab}
             />
           )}
-          {activeTab === 'history' && <HistoryScreen entries={entries} categories={categories} />}
+          {activeTab === 'history' && <HistoryScreen entries={entries} categories={categories} onDelete={handleDeleteEntry} />}
           {activeTab === 'register' && <RegisterScreen categories={categories} onSave={handleSaveEntry} onNavigate={setActiveTab} />}
           {activeTab === 'profile' && (
             <ProfileScreen
